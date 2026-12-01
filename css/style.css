@@ -25,6 +25,11 @@
   --color-bag-line: #6b4a33;      /* お金の袋の線 */
   --color-backdrop: rgba(74, 59, 46, 0.35); /* メニューを開いたときの暗い幕 */
   --color-on-dark: #ffffff;       /* 濃い背景の上の文字 */
+  --color-chart: #b8996b;         /* 棒グラフ・折れ線グラフの色 */
+  --color-chart-soft: rgba(184, 153, 107, 0.18); /* 折れ線グラフの下の塗り */
+  --color-meter: #c6ad86;         /* 割合の棒 */
+  --color-meter-track: #efe6da;   /* 割合の棒の下地 */
+  --color-dot-edge: rgba(91, 74, 59, 0.12); /* 色の丸のふち */
 
   /* カテゴリの色（js/config.js の color と名前を合わせる） */
   --cat-food: #eaa7b5;
@@ -622,7 +627,7 @@ label {
   height: 14px;
   border-radius: 50%;
   background: var(--dot);
-  box-shadow: inset 0 0 0 1px rgba(91, 74, 59, 0.12);
+  box-shadow: inset 0 0 0 1px var(--color-dot-edge);
 }
 
 /* =========================================
@@ -951,6 +956,204 @@ label {
 
 .import-preview .danger-button {
   margin-top: 14px;
+}
+
+/* =========================================
+   内訳（グラフ・割合の棒・表）
+   ========================================= */
+.note.is-tight {
+  margin: -4px 0 8px;
+}
+
+.chart-box {
+  position: relative;
+  height: 220px;
+  margin: 8px 0 4px;
+}
+
+.chart-box.is-donut {
+  height: 240px;
+  margin: 16px 0;
+}
+
+.legend-list .line-row {
+  font-size: 16px;
+}
+
+.legend-mark {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--dot);
+}
+
+.legend-values {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.legend-percent {
+  color: var(--color-sub);
+  font-size: 15px;
+}
+
+.meter-row {
+  padding-bottom: 8px;
+}
+
+.meter {
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-meter-track);
+  overflow: hidden;
+}
+
+.meter-bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-meter);
+}
+
+.meter.is-on-summary {
+  margin-top: 12px;
+  background: var(--color-summary-inner);
+}
+
+.meter.is-on-summary .meter-bar {
+  background: var(--color-bag-band);
+}
+
+.chart-table {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.chart-table summary {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--color-sub);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.chart-table table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  font-weight: 500;
+}
+
+.chart-table thead th {
+  color: var(--color-sub);
+  font-size: 14px;
+}
+
+.chart-table .is-number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* =========================================
+   貯金
+   ========================================= */
+.savings-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.money-bag.is-hero {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 116px;
+}
+
+.savings-hero .summary-label,
+.savings-hero .summary-value {
+  padding-right: 112px;
+}
+
+.savings-goal-text {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.segmented.is-small {
+  margin-bottom: 12px;
+}
+
+.segmented.is-small .segmented-item {
+  min-height: 42px;
+  font-size: 16px;
+}
+
+.amount-field.is-spaced {
+  margin: 4px 0 8px;
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 8px 0 10px;
+}
+
+.plain-input.is-small {
+  font-size: 18px;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-memo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-button.is-small {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+@media (max-width: 360px) {
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .money-bag.is-hero {
+    width: 84px;
+  }
+
+  .savings-hero .summary-label,
+  .savings-hero .summary-value {
+    padding-right: 80px;
+  }
 }
 
 /* =========================================

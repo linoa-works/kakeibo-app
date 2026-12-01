@@ -10,7 +10,7 @@
    - fixedCosts : 固定費（毎月自動で支出に入る）
                   { id, name, amount, categoryId, from: "YYYY-MM", until: "YYYY-MM"|null }
                   from の月から until の月まで（until が null なら、ずっと）含める
-   - savings    : 貯金の記録 { id, amount, date, memo, createdAt }
+   - savings    : 貯金の記録 { id, amount, date, memo, createdAt }（取り崩しは amount がマイナス）
    - savingsGoal: 貯金の目標金額（数字。未設定は null）
    - inputPrefs : 入力画面で前回選んだもの（カテゴリ・支払い方法）
    ========================================= */
@@ -136,18 +136,37 @@ const FixedCosts = {
   },
 };
 
-/* ---------- 貯金（画面は第2段階で作る） ---------- */
+/* ---------- 貯金 ----------
+   amount は、貯めたときはプラス、取り崩したときはマイナス */
 const Savings = {
   all() {
     return AppStorage.load("savings", []);
   },
 
-  total() {
-    return this.all().reduce((sum, item) => sum + item.amount, 0);
+  // 全部の合計（upToDate を渡すと、その日までの合計）
+  total(upToDate = null) {
+    return this.all()
+      .filter((item) => upToDate === null || item.date <= upToDate)
+      .reduce((sum, item) => sum + item.amount, 0);
+  },
+
+  add(item) {
+    const list = this.all();
+    list.push({ ...item, id: newId(), createdAt: new Date().toISOString() });
+    return AppStorage.save("savings", list);
+  },
+
+  remove(id) {
+    return AppStorage.save("savings", this.all().filter((item) => item.id !== id));
   },
 
   goal() {
     return AppStorage.load("savingsGoal", null);
+  },
+
+  // 目標を決める（null で未設定にもどす）
+  setGoal(amount) {
+    return AppStorage.save("savingsGoal", amount);
   },
 };
 

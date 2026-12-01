@@ -11,16 +11,16 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="breakdown">
-  <main class="main">
-    <h1 class="page-title">内訳</h1>
-    <section class="card">
-      <h2 class="card-title">次の段階で作ります</h2>
-      <p class="note">この画面には「カテゴリ別のドーナツグラフ・支払い方法別の支出・光熱費の推移・変動費の一覧」が入る予定です。</p>
-    </section>
+  <main class="main" id="breakdown">
+    <!-- 中身は js/breakdown.js が作ります -->
   </main>
+  <!-- グラフ用のライブラリ（Chart.js・無料。バージョンを固定） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/calc.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/breakdown.js"></script>
 </body>
 </html>

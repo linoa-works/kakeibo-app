@@ -32,6 +32,18 @@ const Month = {
     const [year, month] = ym.split("-").map(Number);
     return `${year}年${month}月`;
   },
+
+  // グラフ用の短い名前 "12月"（1月だけ "2027年1月" のように年をつける）
+  shortLabel(ym) {
+    const [year, month] = ym.split("-").map(Number);
+    return month === 1 ? `${year}年1月` : `${month}月`;
+  },
+
+  // その月の最後の日 "2026-12-31"
+  lastDay(ym) {
+    const [year, month] = ym.split("-").map(Number);
+    return ym + "-" + String(new Date(year, month, 0).getDate()).padStart(2, "0");
+  },
 };
 
 /* ---------- 日付（"YYYY-MM-DD"） ---------- */
@@ -124,6 +136,49 @@ const Summary = {
       .forEach((r) => (byPayment[r.payment] += r.amount));
 
     return { records, fixedList, income, variableExpense, fixedTotal, expense, remain: income - expense, byPayment };
+  },
+
+  // カテゴリ別の支出（固定費も、そのカテゴリに入れる）。多い順
+  byCategory(ym) {
+    const totals = new Map();
+    const addTo = (categoryId, amount) => totals.set(categoryId, (totals.get(categoryId) || 0) + amount);
+    Records.inMonth(ym)
+      .filter((r) => r.type === "expense")
+      .forEach((r) => addTo(r.categoryId, r.amount));
+    FixedCosts.activeIn(ym).forEach((item) => addTo(item.categoryId, item.amount));
+    return [...totals.entries()]
+      .map(([categoryId, amount]) => ({ category: Categories.find("expense", categoryId), amount }))
+      .filter((row) => row.amount > 0)
+      .sort((a, b) => b.amount - a.amount);
+  },
+
+  // あるカテゴリの支出の、月ごとの合計（endYm までの months か月分。固定費も入れる）
+  categoryTrend(categoryId, endYm, months) {
+    const rows = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const ym = Month.shift(endYm, -i);
+      const recorded = Records.inMonth(ym)
+        .filter((r) => r.type === "expense" && r.categoryId === categoryId)
+        .reduce((sum, r) => sum + r.amount, 0);
+      const fixed = FixedCosts.activeIn(ym)
+        .filter((item) => item.categoryId === categoryId)
+        .reduce((sum, item) => sum + item.amount, 0);
+      rows.push({ ym, amount: recorded + fixed });
+    }
+    return rows;
+  },
+
+  // 貯金の、月ごとの積み上がり（その月の終わりの時点の合計）
+  savingsTrend(endYm, months) {
+    const rows = [];
+    for (let i = months - 1; i >= 0; i--) {
+      const ym = Month.shift(endYm, -i);
+      const added = Savings.all()
+        .filter((item) => item.date.slice(0, 7) === ym)
+        .reduce((sum, item) => sum + item.amount, 0);
+      rows.push({ ym, added, total: Savings.total(Month.lastDay(ym)) });
+    }
+    return rows;
   },
 
   // 新しい順（日付が同じなら、あとで入力したものが先）
