@@ -1,0 +1,102 @@
+/* =========================================
+   バックアップ画面（書き出し・読み込み）
+   ========================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+  const fileInput = document.getElementById("import-file");
+  const errorBox = document.getElementById("import-error");
+  const preview = document.getElementById("import-preview");
+  let pending = null; // 読み込む前の確認中のバックアップ
+
+  // 中身の概要（件数と期間）
+  function describe(data) {
+    const dates = data.records.map((r) => r.date).filter(DateUtil.isValid).sort();
+    const period = dates.length > 0 ? `（${DateUtil.full(dates[0])}〜${DateUtil.full(dates[dates.length - 1])}）` : "";
+    return [
+      `支出・収入の記録：${data.records.length}件${period}`,
+      `固定費：${data.fixedCosts.length}件`,
+      `貯金の記録：${data.savings.length}件`,
+      `貯金の目標：${data.savingsGoal ? Money.format(data.savingsGoal) : "未設定"}`,
+    ];
+  }
+
+  function formatDateTime(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "不明";
+    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function renderCurrent() {
+    const lines = describe(Backup.create().data);
+    document.getElementById("current-summary").textContent = "今のデータ：" + lines.join("、");
+    const last = Backup.lastExportedAt();
+    document.getElementById("last-exported").textContent = last ? `前回書き出した日時：${formatDateTime(last)}` : "まだ一度も書き出していません。";
+  }
+
+  /* ---------- 書き出す ---------- */
+  document.getElementById("export-button").addEventListener("click", () => {
+    const backup = Backup.create();
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const stamp = DateUtil.today().replaceAll("-", "");
+    const link = h("a", { href: URL.createObjectURL(blob), download: `kakeibo-backup-${stamp}.json` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    Backup.markExported(backup.exportedAt);
+    renderCurrent();
+    toast("バックアップを書き出しました");
+  });
+
+  /* ---------- 読み込む（まず中身を見せる） ---------- */
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    errorBox.hidden = true;
+    preview.hidden = true;
+    pending = null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = Backup.parse(String(reader.result));
+      if (result.error) {
+        errorBox.textContent = result.error;
+        errorBox.hidden = false;
+        return;
+      }
+      pending = result.backup;
+      document.getElementById("import-summary").replaceChildren(
+        h("li", { class: "line-row" }, `書き出した日時：${formatDateTime(pending.exportedAt)}`),
+        ...describe(pending.data).map((line) => h("li", { class: "line-row" }, line))
+      );
+      preview.hidden = false;
+      preview.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    reader.onerror = () => {
+      errorBox.textContent = "ファイルを読み込めませんでした。";
+      errorBox.hidden = false;
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("import-button").addEventListener("click", () => {
+    if (!pending) return;
+    if (!confirm("今のデータはすべて消えて、このバックアップの中身に置き換わります。よろしいですか？")) return;
+    if (!Backup.restore(pending)) {
+      alert("読み込めませんでした。ブラウザの保存できる量がいっぱいの可能性があります。");
+      return;
+    }
+    pending = null;
+    preview.hidden = true;
+    fileInput.value = "";
+    renderCurrent();
+    toast("バックアップを読み込みました");
+  });
+
+  document.getElementById("import-cancel").addEventListener("click", () => {
+    pending = null;
+    preview.hidden = true;
+    fileInput.value = "";
+  });
+
+  renderCurrent();
+});

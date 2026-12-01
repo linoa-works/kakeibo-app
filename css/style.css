@@ -1,0 +1,985 @@
+/* =========================================
+   色と字体の設定（ここを変えると、アプリ全体の色が変わる）
+   ========================================= */
+:root {
+  --color-bg: #f8f5ef;            /* 背景 */
+  --color-card: #ffffff;          /* カード */
+  --color-text: #5b4a3b;          /* 文字 */
+  --color-strong: #4a3b2e;        /* 大きな数字・見出し */
+  --color-sub: #8f8172;           /* 薄い文字（説明文など） */
+  --color-placeholder: #b5aa9d;   /* 入力欄の例の文字 */
+  --color-line: #e8dfd1;          /* 区切り線 */
+  --color-summary: #d8c7a9;       /* 「この月の残り」の背景 */
+  --color-summary-inner: #e9dfd2; /* 「収入」「支出」の小さな箱 */
+  --color-primary: #c6ad86;       /* 大きなボタン */
+  --color-primary-hover: #bba078; /* 大きなボタン（押す前に指を乗せたとき） */
+  --color-chip: #efe6da;          /* 選ぶボタン・小さなボタンの背景 */
+  --color-nav: #fbf9f5;           /* 下のタブの背景 */
+  --color-income: #5f9a72;        /* 収入の金額 */
+  --color-danger: #b0574a;        /* 赤字・削除 */
+  --color-danger-light: #f6e3df;  /* 注意の背景 */
+  --color-icon-soft: #f3ece2;     /* タブの絵の塗り */
+  --color-icon-accent: #e9c98a;   /* タブの絵のアクセント */
+  --color-bag: #f7e29b;           /* お金の袋 */
+  --color-bag-band: #e3ad55;      /* お金の袋のひも */
+  --color-bag-line: #6b4a33;      /* お金の袋の線 */
+  --color-backdrop: rgba(74, 59, 46, 0.35); /* メニューを開いたときの暗い幕 */
+  --color-on-dark: #ffffff;       /* 濃い背景の上の文字 */
+
+  /* カテゴリの色（js/config.js の color と名前を合わせる） */
+  --cat-food: #eaa7b5;
+  --cat-daily: #f2cf8a;
+  --cat-transport: #a9d3e6;
+  --cat-commute: #8dbfe8;
+  --cat-beauty: #c9a3e0;
+  --cat-oshi: #e47fa6;
+  --cat-shopping: #eeaacb;
+  --cat-eatout: #eeb98f;
+  --cat-rent: #bfdcbc;
+  --cat-utility: #e5c24f;
+  --cat-medical: #9fd3c0;
+  --cat-social: #a9b3e3;
+  --cat-advance-transport: #86c995;
+  --cat-advance-food: #f3cfd5;
+  --cat-salary: #8cc49c;
+  --cat-bonus: #e5c24f;
+  --cat-side: #a9d3e6;
+  --cat-extra: #eeb98f;
+  --cat-other: #dfe2ea;
+
+  /* 字体：丸みのあるゴシック体でそろえる */
+  --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+
+  --radius-card: 22px;
+  --radius-box: 16px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(91, 74, 59, 0.05), 0 8px 24px -14px rgba(91, 74, 59, 0.25);
+  --shadow-button: 0 6px 16px -8px rgba(91, 74, 59, 0.45);
+  --shadow-focus: 0 0 0 3px rgba(198, 173, 134, 0.55);
+
+  --content-width: 600px;          /* 中身の最大の幅 */
+  --bottom-nav-height: 72px;       /* 下のタブの高さ */
+}
+
+/* =========================================
+   全体
+   ========================================= */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* 下のタブに中身が隠れないように */
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+a,
+input,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.icon,
+.nav-icon,
+.sparkle {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.icon svg,
+.nav-icon svg,
+.sparkle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 8px 16px 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================================
+   上の帯
+   ========================================= */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;
+  background: var(--color-bg);
+}
+
+.header-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-strong);
+  text-decoration: none;
+  letter-spacing: 0.12em;
+}
+
+.header-spacer {
+  width: 52px;
+}
+
+.round-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: var(--color-card);
+  color: var(--color-strong);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.round-button.is-small {
+  width: 46px;
+  height: 46px;
+  border-color: transparent;
+}
+
+.round-button .icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* =========================================
+   下のタブ
+   ========================================= */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: 8px max(8px, calc((100% - var(--content-width)) / 2)) calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--color-nav);
+  border-top: 1px solid var(--color-line);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 4px 0;
+  border-radius: var(--radius-box);
+  color: var(--color-sub);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.bottom-nav-item.is-active {
+  color: var(--color-strong);
+  font-weight: 700;
+}
+
+.nav-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.nav-icon .fill-soft {
+  fill: var(--color-icon-soft);
+}
+
+.nav-icon .fill-accent {
+  fill: var(--color-icon-accent);
+}
+
+/* =========================================
+   左から出るメニュー
+   ========================================= */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-backdrop);
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(300px, 84vw);
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 16px;
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
+  overflow-y: auto;
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.drawer-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-link {
+  display: block;
+  padding: 14px 18px;
+  border-radius: var(--radius-box);
+  text-decoration: none;
+  font-size: 17px;
+}
+
+.drawer-link.is-active {
+  background: var(--color-chip);
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+/* =========================================
+   見出し・月の切り替え
+   ========================================= */
+.page-title {
+  margin: 12px 0 18px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.page-kicker {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--color-sub);
+  font-size: 14px;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.month-label {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-strong);
+  letter-spacing: 0.04em;
+}
+
+/* =========================================
+   この月の残り
+   ========================================= */
+.summary-card {
+  padding: 24px 22px;
+  border-radius: var(--radius-card);
+  background: var(--color-summary);
+  box-shadow: var(--shadow-card);
+}
+
+.summary-label {
+  margin: 0;
+  font-size: 15px;
+}
+
+.summary-value {
+  margin: 2px 0 0;
+  font-size: clamp(38px, 11vw, 48px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-strong);
+  overflow-wrap: anywhere;
+}
+
+.summary-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 18px;
+  font-size: 15px;
+}
+
+.summary-status.is-minus {
+  color: var(--color-danger);
+}
+
+.sparkle {
+  width: 20px;
+  height: 20px;
+  color: var(--color-bag-band);
+}
+
+.summary-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.summary-box {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-box);
+  background: var(--color-summary-inner);
+}
+
+.summary-box-label {
+  font-size: 14px;
+}
+
+.summary-box-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-strong);
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   ボタン
+   ========================================= */
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-strong);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  box-shadow: var(--shadow-button);
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.primary-button.is-compact {
+  min-height: 52px;
+  font-size: 17px;
+  margin-top: 6px;
+}
+
+.secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-button:focus-within {
+  box-shadow: var(--shadow-focus);
+}
+
+.danger-button {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-danger);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-button {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: none;
+  background: none;
+  color: var(--color-sub);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.chip-button {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-strong);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip-button.is-danger {
+  color: var(--color-danger);
+}
+
+/* =========================================
+   カード
+   ========================================= */
+.card {
+  display: block;
+  min-width: 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.card-head .card-title {
+  margin: 0;
+}
+
+.card-subtitle {
+  margin: 18px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--color-sub);
+  line-height: 1.7;
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-box);
+  background: var(--color-summary-inner);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.notice.is-soft {
+  background: var(--color-chip);
+}
+
+.notice.is-danger {
+  margin-top: 12px;
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 17px;
+}
+
+.line-row.is-total {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+  font-weight: 700;
+}
+
+.line-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.line-value {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+/* カテゴリの色の丸 */
+.dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1px rgba(91, 74, 59, 0.12);
+}
+
+/* =========================================
+   ホームの貯金
+   ========================================= */
+.savings-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+}
+
+.money-bag {
+  flex-shrink: 0;
+  width: 92px;
+}
+
+.money-bag svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke: var(--color-bag-line);
+  stroke-width: 3.5;
+}
+
+.money-bag .bag-body {
+  fill: var(--color-bag);
+}
+
+.money-bag .bag-band {
+  fill: var(--color-bag-band);
+}
+
+.money-bag .bag-coin {
+  fill: var(--color-bag-band);
+}
+
+.money-bag .bag-sparkle {
+  stroke-width: 2.5;
+}
+
+.savings-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.savings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.savings-head .card-title {
+  margin: 0;
+}
+
+.more-link {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--color-sub);
+}
+
+.savings-text {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   記録の一覧
+   ========================================= */
+.record-row {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+  text-decoration: none;
+}
+
+.record-row:last-child {
+  border-bottom: none;
+}
+
+.record-date {
+  font-size: 15px;
+  color: var(--color-sub);
+}
+
+.record-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.record-category {
+  flex-shrink: 0;
+  font-size: 17px;
+  color: var(--color-strong);
+}
+
+.record-memo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--color-sub);
+}
+
+.record-sub {
+  padding-left: 22px;
+  font-size: 14px;
+  color: var(--color-sub);
+}
+
+.record-amount {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-strong);
+  white-space: nowrap;
+}
+
+.record-amount.is-income {
+  color: var(--color-income);
+}
+
+/* =========================================
+   入力画面
+   ========================================= */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+}
+
+.segmented-item {
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-sub);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.segmented-item.is-selected {
+  background: var(--color-card);
+  color: var(--color-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--color-sub);
+}
+
+.field-error {
+  margin: 8px 0 0;
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+.amount-field {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.amount-yen {
+  font-size: 30px;
+  color: var(--color-strong);
+}
+
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.amount-input::placeholder,
+.plain-input::placeholder,
+.boxed-input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.amount-input:focus-visible,
+.plain-input:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+
+.card:has(.amount-input:focus-visible),
+.card:has(.plain-input:focus-visible) {
+  box-shadow: var(--shadow-focus), var(--shadow-card);
+}
+
+.plain-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  color: var(--color-strong);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* 日付の入力欄が、iPhone で左に寄らずにずれないように */
+.plain-input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-text);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.chip.is-selected {
+  background: var(--chip-color);
+  color: var(--color-strong);
+  font-weight: 700;
+}
+
+.chip.is-selected .dot {
+  box-shadow: inset 0 0 0 2px var(--color-card);
+}
+
+.chip.is-plain.is-selected {
+  background: var(--color-summary);
+}
+
+/* =========================================
+   固定費の編集・バックアップ
+   ========================================= */
+.fixed-row {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.fixed-row:last-child {
+  border-bottom: none;
+}
+
+.fixed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fixed-meta .note {
+  margin: 0;
+}
+
+.fixed-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form-field {
+  margin-bottom: 14px;
+}
+
+.boxed-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-box);
+  background: var(--color-bg);
+  font-size: 17px;
+}
+
+.import-preview {
+  margin-top: 8px;
+}
+
+.import-preview .line-row {
+  font-size: 15px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.import-preview .danger-button {
+  margin-top: 14px;
+}
+
+/* =========================================
+   短いお知らせ
+   ========================================= */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-strong);
+  color: var(--color-on-dark);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

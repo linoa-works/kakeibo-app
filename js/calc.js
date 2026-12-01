@@ -1,0 +1,133 @@
+/* =========================================
+   計算と表示の形をととのえる道具
+   ========================================= */
+
+/* ---------- 月（"YYYY-MM"） ---------- */
+const Month = {
+  current() {
+    return DateUtil.today().slice(0, 7);
+  },
+
+  isValid(ym) {
+    return typeof ym === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(ym);
+  },
+
+  // ずらす（-1 で前の月、1 で次の月）
+  shift(ym, diff) {
+    const [year, month] = ym.split("-").map(Number);
+    const date = new Date(year, month - 1 + diff, 1);
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+  },
+
+  prev(ym) {
+    return this.shift(ym, -1);
+  },
+
+  next(ym) {
+    return this.shift(ym, 1);
+  },
+
+  // "2026年12月"
+  label(ym) {
+    const [year, month] = ym.split("-").map(Number);
+    return `${year}年${month}月`;
+  },
+};
+
+/* ---------- 日付（"YYYY-MM-DD"） ---------- */
+const DateUtil = {
+  // 今日（端末の時刻で）
+  today() {
+    const now = new Date();
+    return (
+      now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0")
+    );
+  },
+
+  isValid(text) {
+    if (typeof text !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+    const [year, month, day] = text.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  },
+
+  // "12/1"
+  short(text) {
+    const [, month, day] = text.split("-").map(Number);
+    return `${month}/${day}`;
+  },
+
+  // "2026/12/01"
+  full(text) {
+    return text.replaceAll("-", "/");
+  },
+};
+
+/* ---------- 金額 ---------- */
+const Money = {
+  // 12345 → "¥12,345"（マイナスは "−¥12,345"）
+  format(amount) {
+    const text = "¥" + Math.abs(amount).toLocaleString("ja-JP");
+    return amount < 0 ? "−" + text : text;
+  },
+
+  // 符号つき（支出は "−¥"、収入は "+¥"）
+  signed(amount, type) {
+    return (type === "income" ? "+" : "−") + "¥" + amount.toLocaleString("ja-JP");
+  },
+
+  // 入力欄の文字から数字だけを取り出す（全角数字も使える）。数字がなければ null
+  parse(text) {
+    const digits = String(text)
+      .replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
+      .replace(/\D/g, "");
+    return digits === "" ? null : Number(digits);
+  },
+};
+
+/* ---------- カテゴリ・支払い方法を探す ---------- */
+const Categories = {
+  list(type) {
+    return type === "income" ? APP_CONFIG.incomeCategories : APP_CONFIG.expenseCategories;
+  },
+
+  // 見つからないとき（設定から消したなど）は「その他」として扱う
+  find(type, id) {
+    const list = this.list(type);
+    return list.find((category) => category.id === id) || { id, name: "（不明なカテゴリ）", color: "other" };
+  },
+};
+
+const Payments = {
+  name(id) {
+    const found = APP_CONFIG.payments.find((payment) => payment.id === id);
+    return found ? found.name : "";
+  },
+};
+
+/* ---------- 月のまとめ ---------- */
+const Summary = {
+  month(ym) {
+    const records = Records.inMonth(ym);
+    const fixedList = FixedCosts.activeIn(ym);
+
+    const income = records.filter((r) => r.type === "income").reduce((sum, r) => sum + r.amount, 0);
+    const variableExpense = records.filter((r) => r.type === "expense").reduce((sum, r) => sum + r.amount, 0);
+    const fixedTotal = fixedList.reduce((sum, item) => sum + item.amount, 0);
+    const expense = variableExpense + fixedTotal;
+
+    // 支払い方法別（固定費は支払い方法を持たないので入れない）
+    const byPayment = {};
+    APP_CONFIG.payments.forEach((payment) => (byPayment[payment.id] = 0));
+    records
+      .filter((r) => r.type === "expense" && r.payment in byPayment)
+      .forEach((r) => (byPayment[r.payment] += r.amount));
+
+    return { records, fixedList, income, variableExpense, fixedTotal, expense, remain: income - expense, byPayment };
+  },
+
+  // 新しい順（日付が同じなら、あとで入力したものが先）
+  sortNewest(records) {
+    return [...records].sort((a, b) => (a.date === b.date ? (b.createdAt > a.createdAt ? 1 : -1) : a.date < b.date ? 1 : -1));
+  },
+};

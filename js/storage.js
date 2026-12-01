@@ -1,0 +1,232 @@
+/* =========================================
+   データの保存と読み込み
+   データの保存・読み込みは、必ずこのファイルを通して行います。
+   （将来クラウド保存に変えるときは、このファイルだけを書き換えます）
+
+   保存しているデータ
+   - records    : 支出・収入の記録
+                  { id, type: "expense"|"income", amount, date: "YYYY-MM-DD",
+                    categoryId, payment: "cash"|"credit"|"emoney"|null, memo, createdAt }
+   - fixedCosts : 固定費（毎月自動で支出に入る）
+                  { id, name, amount, categoryId, from: "YYYY-MM", until: "YYYY-MM"|null }
+                  from の月から until の月まで（until が null なら、ずっと）含める
+   - savings    : 貯金の記録 { id, amount, date, memo, createdAt }
+   - savingsGoal: 貯金の目標金額（数字。未設定は null）
+   - inputPrefs : 入力画面で前回選んだもの（カテゴリ・支払い方法）
+   ========================================= */
+
+const AppStorage = {
+  PREFIX: "kakeibo.",
+
+  // ブラウザにデータを保存できるか（プライベートモードなどでは使えないことがある）
+  isAvailable() {
+    try {
+      const key = this.PREFIX + "__test";
+      localStorage.setItem(key, "1");
+      localStorage.removeItem(key);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  },
+
+  load(key, fallback) {
+    try {
+      const text = localStorage.getItem(this.PREFIX + key);
+      return text === null ? fallback : JSON.parse(text);
+    } catch (error) {
+      return fallback;
+    }
+  },
+
+  // 保存できたら true、できなかったら false を返す
+  save(key, value) {
+    try {
+      localStorage.setItem(this.PREFIX + key, JSON.stringify(value));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  },
+};
+
+// データにつける、重ならない番号を作る
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/* ---------- 支出・収入の記録 ---------- */
+const Records = {
+  all() {
+    return AppStorage.load("records", []);
+  },
+
+  get(id) {
+    return this.all().find((record) => record.id === id) || null;
+  },
+
+  // 指定した月（"YYYY-MM"）の記録
+  inMonth(ym) {
+    return this.all().filter((record) => record.date.slice(0, 7) === ym);
+  },
+
+  add(record) {
+    const list = this.all();
+    list.push({ ...record, id: newId(), createdAt: new Date().toISOString() });
+    return AppStorage.save("records", list);
+  },
+
+  update(id, changes) {
+    const list = this.all().map((record) => (record.id === id ? { ...record, ...changes } : record));
+    return AppStorage.save("records", list);
+  },
+
+  remove(id) {
+    return AppStorage.save("records", this.all().filter((record) => record.id !== id));
+  },
+};
+
+/* ---------- 固定費 ----------
+   金額などを変えたときは、その月から新しい内容にして、前の月まではそのまま残す。
+   （過去の月の集計が、あとから変わらないようにするため） */
+const FixedCosts = {
+  all() {
+    return AppStorage.load("fixedCosts", []);
+  },
+
+  // 指定した月に含まれる固定費
+  activeIn(ym) {
+    return this.all().filter((item) => item.from <= ym && (item.until === null || ym <= item.until));
+  },
+
+  add(item, ym) {
+    const list = this.all();
+    list.push({ ...item, id: newId(), from: ym, until: null });
+    return AppStorage.save("fixedCosts", list);
+  },
+
+  // ym の月から内容を変える
+  change(id, ym, changes) {
+    const list = this.all();
+    const index = list.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    const old = list[index];
+    if (old.from === ym) {
+      // この月から始まったものは、そのまま書き換える
+      list[index] = { ...old, ...changes };
+    } else {
+      // 前の月までで終わりにして、この月からの新しい内容を足す
+      list[index] = { ...old, until: Month.prev(ym) };
+      list.push({ ...old, ...changes, id: newId(), from: ym, until: old.until });
+    }
+    return AppStorage.save("fixedCosts", list);
+  },
+
+  // ym の月から含めないようにする
+  stop(id, ym) {
+    const list = this.all();
+    const index = list.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    if (list[index].from === ym) {
+      list.splice(index, 1);
+    } else {
+      list[index] = { ...list[index], until: Month.prev(ym) };
+    }
+    return AppStorage.save("fixedCosts", list);
+  },
+};
+
+/* ---------- 貯金（画面は第2段階で作る） ---------- */
+const Savings = {
+  all() {
+    return AppStorage.load("savings", []);
+  },
+
+  total() {
+    return this.all().reduce((sum, item) => sum + item.amount, 0);
+  },
+
+  goal() {
+    return AppStorage.load("savingsGoal", null);
+  },
+};
+
+/* ---------- 入力画面で前回選んだもの ---------- */
+const InputPrefs = {
+  load() {
+    return AppStorage.load("inputPrefs", {});
+  },
+
+  save(prefs) {
+    return AppStorage.save("inputPrefs", { ...this.load(), ...prefs });
+  },
+};
+
+/* ---------- バックアップ ----------
+   形：{ app: "kakeibo-backup", version, exportedAt, data }
+   データの形を変えたら VERSION を上げ、migrate() で古い形も読めるようにする。 */
+const Backup = {
+  APP_MARK: "kakeibo-backup",
+  VERSION: 1,
+  KEYS: ["records", "fixedCosts", "savings", "savingsGoal"],
+
+  // 今のデータをまとめる
+  create() {
+    const data = {};
+    this.KEYS.forEach((key) => (data[key] = AppStorage.load(key, key === "savingsGoal" ? null : [])));
+    return {
+      app: this.APP_MARK,
+      version: this.VERSION,
+      exportedAt: new Date().toISOString(),
+      data,
+    };
+  },
+
+  /**
+   * 読み込んだ文字を調べて、正しいバックアップなら中身を返す
+   * @returns {{ backup } | { error }}
+   */
+  parse(text) {
+    let backup;
+    try {
+      backup = JSON.parse(text);
+    } catch (error) {
+      return { error: "ファイルを読み込めませんでした。このアプリで書き出したバックアップのファイルを選んでください。" };
+    }
+    if (!backup || backup.app !== this.APP_MARK || !backup.data || typeof backup.data !== "object") {
+      return { error: "この家計簿アプリのバックアップのファイルではないようです。" };
+    }
+    if (typeof backup.version !== "number" || backup.version > this.VERSION) {
+      return { error: "このバックアップは新しい版のアプリで作られたため、読み込めません。" };
+    }
+    const data = this.migrate(backup.version, backup.data);
+    const arraysOk = ["records", "fixedCosts", "savings"].every((key) => Array.isArray(data[key]));
+    if (!arraysOk) {
+      return { error: "バックアップの中身が壊れているようです。" };
+    }
+    return { backup: { ...backup, data } };
+  },
+
+  // 古い版のバックアップを、今の形に直す（今は版1だけなので、そのまま）
+  migrate(version, data) {
+    return {
+      records: data.records || [],
+      fixedCosts: data.fixedCosts || [],
+      savings: data.savings || [],
+      savingsGoal: data.savingsGoal ?? null,
+    };
+  },
+
+  // 今のデータを、バックアップの中身で置き換える
+  restore(backup) {
+    return this.KEYS.every((key) => AppStorage.save(key, backup.data[key]));
+  },
+
+  lastExportedAt() {
+    return AppStorage.load("lastBackupAt", null);
+  },
+
+  markExported(isoString) {
+    AppStorage.save("lastBackupAt", isoString);
+  },
+};

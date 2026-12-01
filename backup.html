@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>バックアップ｜家計簿</title>
+  <!-- 字体（Google Fonts・無料） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="backup">
+  <main class="main">
+    <h1 class="page-title">バックアップ</h1>
+    <div class="stack">
+      <p class="notice is-soft">
+        データは、この端末のこのブラウザの中だけに保存されています。ブラウザのデータを消すと記録も消えます。
+        月に1回くらい書き出しておくと安心です。別の端末や、新しいアプリへの引っ越しにも使えます。
+      </p>
+
+      <section class="card">
+        <h2 class="card-title">書き出す</h2>
+        <p class="note" id="current-summary"></p>
+        <p class="note" id="last-exported"></p>
+        <button class="primary-button is-compact" type="button" id="export-button">バックアップを書き出す</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">読み込む</h2>
+        <p class="note">書き出したファイル（kakeibo-backup-○○.json）を選ぶと、中身を確認できます。まだ置き換わりません。</p>
+        <label class="secondary-button" for="import-file">ファイルを選ぶ</label>
+        <input class="visually-hidden" id="import-file" type="file" accept=".json,application/json">
+        <p class="field-error" id="import-error" hidden></p>
+
+        <div class="import-preview" id="import-preview" hidden>
+          <h3 class="card-subtitle">このバックアップの中身</h3>
+          <ul class="plain-list" id="import-summary"></ul>
+          <p class="notice is-danger">読み込むと、今このアプリに入っているデータはすべて消えて、このバックアップの中身に<strong>置き換わります</strong>。</p>
+          <button class="danger-button" type="button" id="import-button">置き換えて読み込む</button>
+          <button class="text-button" type="button" id="import-cancel">やめる</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/backup.js"></script>
+</body>
+</html>

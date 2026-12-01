@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>入力｜家計簿</title>
+  <!-- 字体（Google Fonts・無料） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="input">
+  <main class="main">
+    <h1 class="page-title" id="page-title">かんたん入力</h1>
+
+    <form class="stack" id="record-form" novalidate>
+      <!-- 支出・収入の切り替え -->
+      <div class="segmented" role="radiogroup" aria-label="支出か収入か">
+        <button type="button" class="segmented-item" role="radio" data-type="expense">支出</button>
+        <button type="button" class="segmented-item" role="radio" data-type="income">収入</button>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="amount">金額</label>
+        <div class="amount-field">
+          <span class="amount-yen" aria-hidden="true">¥</span>
+          <input class="amount-input" id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="amount-error">
+        </div>
+        <p class="field-error" id="amount-error" hidden></p>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="date">日付</label>
+        <input class="plain-input" id="date" type="date" aria-describedby="date-error">
+        <p class="field-error" id="date-error" hidden></p>
+      </div>
+
+      <div class="card">
+        <p class="field-label" id="category-label">カテゴリ</p>
+        <div class="chips" id="categories" role="radiogroup" aria-labelledby="category-label"></div>
+        <p class="field-error" id="category-error" hidden></p>
+      </div>
+
+      <div class="card" id="payment-card">
+        <p class="field-label" id="payment-label">支払い方法</p>
+        <div class="chips" id="payments" role="radiogroup" aria-labelledby="payment-label"></div>
+        <p class="field-error" id="payment-error" hidden></p>
+        <p class="note">どの方法で払っても、使った日の支出として1回だけ数えます。</p>
+      </div>
+
+      <div class="card">
+        <label class="field-label" for="memo">メモ（任意）</label>
+        <input class="plain-input" id="memo" type="text" maxlength="40" autocomplete="off" placeholder="例：スーパー、楽天で日用品">
+      </div>
+
+      <button class="primary-button" type="submit" id="submit-button">記録する</button>
+      <button class="danger-button" type="button" id="delete-button" hidden>この記録を削除する</button>
+      <a class="text-button" href="index.html" id="cancel-link" hidden>修正をやめてホームに戻る</a>
+    </form>
+  </main>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/input.js"></script>
+</body>
+</html>

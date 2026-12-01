@@ -1,0 +1,51 @@
+/* =========================================
+   アプリの設定（人によって変わる値はここにまとめる）
+   色は css/style.css の :root にある「--cat-○○」を名前で指定します。
+   ========================================= */
+const APP_CONFIG = {
+  appName: "家計簿",
+
+  // 1回に入力できる金額の上限（円）
+  maxAmount: 99999999,
+
+  // ホームの「最近の記録」で最初に見せる件数
+  recentCount: 10,
+
+  // この日数バックアップを書き出していないと、ホームでお知らせする
+  backupReminderDays: 30,
+
+  // 支出のカテゴリ（id は保存に使うので、あとから変えない）
+  expenseCategories: [
+    { id: "food", name: "食費", color: "food" },
+    { id: "daily", name: "日用品", color: "daily" },
+    { id: "transport", name: "交通費", color: "transport" },
+    { id: "commute", name: "定期代", color: "commute" },
+    { id: "beauty", name: "美容", color: "beauty" },
+    { id: "oshi", name: "推し活", color: "oshi" },
+    { id: "shopping", name: "買い物", color: "shopping" },
+    { id: "eatout", name: "外食", color: "eatout" },
+    { id: "rent", name: "家賃", color: "rent" },
+    { id: "utility", name: "光熱費", color: "utility" },
+    { id: "medical", name: "医療", color: "medical" },
+    { id: "social", name: "交際費", color: "social" },
+    { id: "advanceTransport", name: "立て替え交通費", color: "advance-transport" },
+    { id: "advanceFood", name: "立て替え食費", color: "advance-food" },
+    { id: "otherExpense", name: "その他", color: "other" },
+  ],
+
+  // 収入のカテゴリ
+  incomeCategories: [
+    { id: "salary", name: "給料", color: "salary" },
+    { id: "bonus", name: "賞与", color: "bonus" },
+    { id: "side", name: "副業", color: "side" },
+    { id: "extra", name: "臨時収入", color: "extra" },
+    { id: "otherIncome", name: "その他", color: "other" },
+  ],
+
+  // 支払い方法（支出のみ）
+  payments: [
+    { id: "cash", name: "現金" },
+    { id: "credit", name: "クレカ" },
+    { id: "emoney", name: "電子マネー" },
+  ],
+};

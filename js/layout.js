@@ -1,0 +1,203 @@
+/* =========================================
+   全画面で使う部品
+   - 上の帯（メニューボタン・アプリ名）
+   - 下のタブ（ホーム・入力・内訳・貯金）
+   - 左から出るメニュー
+   - 画面を作る小さな道具（h・toast など）
+   ========================================= */
+
+/**
+ * 画面の部品を作る
+ * h("div", { class: "card" }, "文字", h("span", {}, "中身"))
+ * 文字はそのまま文字として入るので、入力された内容を安全に表示できる。
+ */
+function h(tag, attrs = {}, ...children) {
+  const element = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, value]) => {
+    if (value === null || value === undefined || value === false) return;
+    if (key.startsWith("on") && typeof value === "function") {
+      element.addEventListener(key.slice(2), value);
+    } else if (key === "style" && typeof value === "object") {
+      Object.entries(value).forEach(([name, v]) => element.style.setProperty(name, v));
+    } else {
+      element.setAttribute(key, value === true ? "" : value);
+    }
+  });
+  children.flat().forEach((child) => {
+    if (child === null || child === undefined || child === false) return;
+    element.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  });
+  return element;
+}
+
+// 絵（アイコン）を作る。中身は下の ICONS から選ぶ
+function icon(name, className = "icon") {
+  const wrapper = document.createElement("span");
+  wrapper.className = className;
+  wrapper.setAttribute("aria-hidden", "true");
+  wrapper.innerHTML = ICONS[name];
+  return wrapper;
+}
+
+const ICONS = {
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  home: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path class="fill-soft" d="M6 13v10h16V13l-8-7z"/><path d="M3.5 14 14 5l10.5 9"/><path d="M11.5 23v-5.5a2.5 2.5 0 0 1 5 0V23"/></svg>',
+  input: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect class="fill-soft" x="5" y="5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 11h7M8.5 15h4"/><path class="fill-accent" d="m16.5 20.5 7-7 2 2-7 7-2.6.6z"/></svg>',
+  chart: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect class="fill-soft" x="4" y="4.5" width="20" height="19" rx="2"/><path class="fill-accent" d="M9 20v-5h3v5zM13.5 20v-9h3v9zM18 20v-7h1.5"/></svg>',
+  bag: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path class="fill-accent" d="M10 3.5h8l-2 4h-4z"/><path class="fill-accent" d="M11.5 7.5C6.5 10 5 15 5 18c0 4 3.5 6 9 6s9-2 9-6c0-3-1.5-8-6.5-10.5z"/><path d="M11.5 13.5 14 16.5l2.5-3M14 16.5V21M11.5 18h5M11.5 20.2h5"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/><path d="M5 17.5c.3 1.2.8 1.7 2 2-1.2.3-1.7.8-2 2-.3-1.2-.8-1.7-2-2 1.2-.3 1.7-.8 2-2z"/></svg>',
+  chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>',
+  chevronRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>',
+  moneyBag:
+    '<svg viewBox="0 0 120 100" fill="none" stroke-linejoin="round" stroke-linecap="round">' +
+    '<circle class="bag-sparkle" cx="16" cy="22" r="3"/>' +
+    '<path class="bag-sparkle" d="M100 18c.5 3 1.8 4.3 4.8 4.8-3 .5-4.3 1.8-4.8 4.8-.5-3-1.8-4.3-4.8-4.8 3-.5 4.3-1.8 4.8-4.8z"/>' +
+    '<path class="bag-body" d="M46 8h30l-7 18H53z"/>' +
+    '<path class="bag-body" d="M53 26C30 36 24 56 24 66c0 17 15 26 37 26s37-9 37-26c0-10-6-30-29-40z"/>' +
+    '<rect class="bag-band" x="50" y="24" width="22" height="7" rx="3"/>' +
+    '<path class="bag-mark" d="m51 47 10 12 10-12M61 59v18M52 64h18M52 71h18"/>' +
+    '<circle class="bag-coin" cx="21" cy="84" r="6"/>' +
+    "</svg>",
+};
+
+// アドレスの「?month=2026-12」などを読む
+function getParam(name) {
+  return new URLSearchParams(location.search).get(name);
+}
+
+// 画面の下に、短いお知らせを出す
+function toast(message) {
+  let box = document.getElementById("toast");
+  if (!box) {
+    box = h("div", { id: "toast", class: "toast", role: "status", "aria-live": "polite" });
+    document.body.append(box);
+  }
+  box.textContent = message;
+  box.classList.add("is-shown");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => box.classList.remove("is-shown"), 2200);
+}
+
+// カテゴリの色の丸
+function categoryDot(category) {
+  return h("span", { class: "dot", style: { "--dot": `var(--cat-${category.color})` }, "aria-hidden": "true" });
+}
+
+// 記録1件の行（ホームの「最近の記録」などで使う）
+function recordRow(record) {
+  const category = Categories.find(record.type, record.categoryId);
+  const payment = record.type === "expense" ? Payments.name(record.payment) : "";
+  return h(
+    "a",
+    { class: "record-row", href: `input.html?id=${encodeURIComponent(record.id)}`, "aria-label": `${DateUtil.short(record.date)} ${category.name} ${Money.signed(record.amount, record.type)}（修正する）` },
+    h("span", { class: "record-date" }, DateUtil.short(record.date)),
+    h(
+      "span",
+      { class: "record-main" },
+      h("span", { class: "record-title" }, categoryDot(category), h("span", { class: "record-category" }, category.name), record.memo ? h("span", { class: "record-memo" }, record.memo) : null),
+      payment ? h("span", { class: "record-sub" }, payment) : null
+    ),
+    h("span", { class: "record-amount" + (record.type === "income" ? " is-income" : "") }, Money.signed(record.amount, record.type))
+  );
+}
+
+/* ---------- 上の帯・下のタブ・メニューを差し込む ---------- */
+const NAV_ITEMS = [
+  { page: "home", href: "index.html", label: "ホーム", icon: "home" },
+  { page: "input", href: "input.html", label: "入力", icon: "input" },
+  { page: "breakdown", href: "breakdown.html", label: "内訳", icon: "chart" },
+  { page: "savings", href: "savings.html", label: "貯金", icon: "bag" },
+];
+
+const MENU_EXTRA = [
+  { page: "fixed", href: "fixed-costs.html", label: "固定費の編集" },
+  { page: "backup", href: "backup.html", label: "バックアップ" },
+];
+
+function setupLayout() {
+  const page = document.body.dataset.page;
+
+  // 上の帯
+  const menuButton = h("button", { class: "round-button", type: "button", "aria-label": "メニューを開く", "aria-expanded": "false", "aria-controls": "drawer" }, icon("menu"));
+  const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html" }, APP_CONFIG.appName), h("span", { class: "header-spacer", "aria-hidden": "true" }));
+  document.body.prepend(header);
+
+  // 下のタブ
+  const nav = h(
+    "nav",
+    { class: "bottom-nav", "aria-label": "画面の切り替え" },
+    NAV_ITEMS.map((item) =>
+      h("a", { class: "bottom-nav-item" + (item.page === page ? " is-active" : ""), href: item.href, "aria-current": item.page === page ? "page" : null }, icon(item.icon, "nav-icon"), h("span", {}, item.label))
+    )
+  );
+  document.body.append(nav);
+
+  // 左から出るメニュー
+  const closeButton = h("button", { class: "round-button", type: "button", "aria-label": "メニューを閉じる" }, icon("close"));
+  const drawer = h(
+    "div",
+    { class: "drawer", id: "drawer", hidden: true },
+    h("div", { class: "drawer-backdrop", "data-close": "1" }),
+    h(
+      "div",
+      { class: "drawer-panel", role: "dialog", "aria-modal": "true", "aria-label": "メニュー" },
+      h("div", { class: "drawer-head" }, h("span", { class: "drawer-title" }, "メニュー"), closeButton),
+      h(
+        "ul",
+        { class: "drawer-list" },
+        [...NAV_ITEMS, ...MENU_EXTRA].map((item) => h("li", {}, h("a", { class: "drawer-link" + (item.page === page ? " is-active" : ""), href: item.href, "aria-current": item.page === page ? "page" : null }, item.label)))
+      )
+    )
+  );
+  document.body.append(drawer);
+
+  const open = () => {
+    drawer.hidden = false;
+    menuButton.setAttribute("aria-expanded", "true");
+    closeButton.focus();
+  };
+  const close = () => {
+    drawer.hidden = true;
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.focus();
+  };
+  menuButton.addEventListener("click", open);
+  closeButton.addEventListener("click", close);
+  drawer.addEventListener("click", (event) => event.target.dataset.close && close());
+  document.addEventListener("keydown", (event) => event.key === "Escape" && !drawer.hidden && close());
+
+  // データを保存できないブラウザのとき
+  if (!AppStorage.isAvailable()) {
+    document.querySelector("main").prepend(
+      h("p", { class: "notice is-danger" }, "このブラウザでは、データを保存できません（プライベートブラウズ中など）。ふつうのウィンドウで開いてください。")
+    );
+  }
+}
+
+/* ---------- 月の切り替え（ホーム・内訳・貯金で使う） ---------- */
+function monthNav(ym, onChange) {
+  const label = h("h1", { class: "month-label", "aria-live": "polite" }, Month.label(ym));
+  let current = ym;
+  const go = (diff) => {
+    current = Month.shift(current, diff);
+    label.textContent = Month.label(current);
+    history.replaceState(null, "", `?month=${current}`);
+    onChange(current);
+  };
+  return h(
+    "div",
+    { class: "month-nav" },
+    h("button", { class: "round-button is-small", type: "button", "aria-label": "前の月", onclick: () => go(-1) }, icon("chevronLeft")),
+    label,
+    h("button", { class: "round-button is-small", type: "button", "aria-label": "次の月", onclick: () => go(1) }, icon("chevronRight"))
+  );
+}
+
+// アドレスの ?month= を読む（なければ今月）
+function monthFromParam() {
+  const ym = getParam("month");
+  return Month.isValid(ym) ? ym : Month.current();
+}
+
+document.addEventListener("DOMContentLoaded", setupLayout);
