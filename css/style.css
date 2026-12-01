@@ -614,6 +614,25 @@ label {
   overflow-wrap: anywhere;
 }
 
+/* 名前と、その下の小さな説明（固定費の支払い方法など） */
+.line-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.line-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-sub);
+}
+
+.line-name .dot {
+  align-self: flex-start;
+  margin-top: 0.3em;
+}
+
 .line-value {
   flex-shrink: 0;
   font-weight: 700;

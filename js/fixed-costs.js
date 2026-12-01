@@ -51,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 h(
                   "div",
                   { class: "line-row" },
-                  h("span", { class: "line-name" }, categoryDot(category), h("span", {}, item.name)),
+                  fixedCostName(item),
                   h("span", { class: "line-value" }, Money.format(item.amount))
                 ),
                 h(
@@ -102,6 +102,15 @@ document.addEventListener("DOMContentLoaded", () => {
       { class: "boxed-input", id: "fixed-category" },
       APP_CONFIG.expenseCategories.map((category) => h("option", { value: category.id, selected: editing ? editing.categoryId === category.id : category.id === "otherExpense" }, category.name))
     );
+    // 支払い方法（前の版で登録して未設定のものは「選んでください」から始める）
+    const currentPayment = editing ? editing.payment : APP_CONFIG.defaultFixedPayment;
+    const paymentSelect = h(
+      "select",
+      { class: "boxed-input", id: "fixed-payment", "aria-describedby": "fixed-payment-error" },
+      currentPayment ? null : h("option", { value: "", selected: true }, "選んでください"),
+      APP_CONFIG.fixedPayments.map((payment) => h("option", { value: payment.id, selected: payment.id === currentPayment }, payment.name))
+    );
+    const paymentError = h("p", { class: "field-error", id: "fixed-payment-error", hidden: true }, "支払い方法を選んでください。");
     const nameError = h("p", { class: "field-error", id: "fixed-name-error", hidden: true });
     const amountError = h("p", { class: "field-error", id: "fixed-amount-error", hidden: true });
 
@@ -121,10 +130,12 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (amount > APP_CONFIG.maxAmount) amountMessage = `金額は${APP_CONFIG.maxAmount.toLocaleString("ja-JP")}円までで入力してください。`;
       amountError.textContent = amountMessage;
       amountError.hidden = amountMessage === "";
+      paymentError.hidden = paymentSelect.value !== "";
       if (name === "") return nameInput.focus();
       if (amountMessage) return amountInput.focus();
+      if (paymentSelect.value === "") return paymentSelect.focus();
 
-      const values = { name, amount, categoryId: categorySelect.value };
+      const values = { name, amount, categoryId: categorySelect.value, payment: paymentSelect.value };
       const ok = editing ? FixedCosts.change(editing.id, month, values) : FixedCosts.add(values, month);
       if (!ok) {
         alert("保存できませんでした。");
@@ -143,6 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-name" }, "名前"), nameInput, nameError),
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-amount" }, "金額（円）"), amountInput, amountError),
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-category" }, "カテゴリ"), categorySelect),
+      h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-payment" }, "支払い方法"), paymentSelect, paymentError),
       h("button", { class: "primary-button is-compact", type: "submit" }, editing ? "変更を保存する" : "追加する"),
       editing
         ? h("button", { class: "text-button", type: "button", onclick: () => { editingId = null; render(); } }, "変更をやめる")

@@ -102,6 +102,37 @@ function recordRow(record) {
   );
 }
 
+// 固定費1件の名前（下に支払い方法を小さく出す）
+function fixedCostName(item) {
+  const category = Categories.find("expense", item.categoryId);
+  const payment = Payments.name(item.payment) || "支払い方法：未設定";
+  return h("span", { class: "line-name" }, categoryDot(category), h("span", { class: "line-text" }, h("span", {}, item.name), h("span", { class: "line-sub" }, payment)));
+}
+
+/**
+ * 支払い方法別の支出の一覧（ホーム・内訳で使う）
+ * withMeter が true なら、支出全体に対する割合の棒も出す
+ */
+function paymentList(summary, withMeter) {
+  const used = APP_CONFIG.payments.filter((payment) => summary.byPayment[payment.id] > 0);
+  if (used.length === 0) {
+    return h("p", { class: "note" }, "この月の支出の記録はまだありません。");
+  }
+  const rows = used.map((payment) => {
+    const amount = summary.byPayment[payment.id];
+    const ratio = summary.expense > 0 ? Math.min(amount / summary.expense, 1) : 0;
+    return h(
+      "li",
+      { class: "meter-row" },
+      h("div", { class: "line-row" }, h("span", {}, payment.name), h("span", { class: "line-value" }, Money.format(amount))),
+      withMeter
+        ? h("div", { class: "meter", role: "img", "aria-label": `支出全体の${Math.round(ratio * 100)}%` }, h("span", { class: "meter-bar", style: { width: `max(${(ratio * 100).toFixed(1)}%, 8px)` } }))
+        : null
+    );
+  });
+  return h("ul", { class: "plain-list" }, rows);
+}
+
 /* ---------- 上の帯・下のタブ・メニューを差し込む ---------- */
 const NAV_ITEMS = [
   { page: "home", href: "index.html", label: "ホーム", icon: "home" },

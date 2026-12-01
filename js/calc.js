@@ -111,8 +111,9 @@ const Categories = {
 };
 
 const Payments = {
+  // 入力の支払い方法と、固定費の支払い方法の両方から探す
   name(id) {
-    const found = APP_CONFIG.payments.find((payment) => payment.id === id);
+    const found = [...APP_CONFIG.payments, ...APP_CONFIG.fixedPayments].find((payment) => payment.id === id);
     return found ? found.name : "";
   },
 };
@@ -128,7 +129,7 @@ const Summary = {
     const fixedTotal = fixedList.reduce((sum, item) => sum + item.amount, 0);
     const expense = variableExpense + fixedTotal;
 
-    // 支払い方法別（固定費は支払い方法を持たないので入れない）
+    // 支払い方法別（記録した支出だけ。固定費の支払い方法は表示するだけで、ここには入れない）
     const byPayment = {};
     APP_CONFIG.payments.forEach((payment) => (byPayment[payment.id] = 0));
     records

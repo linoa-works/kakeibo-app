@@ -7,8 +7,10 @@
    - records    : 支出・収入の記録
                   { id, type: "expense"|"income", amount, date: "YYYY-MM-DD",
                     categoryId, payment: "cash"|"credit"|"emoney"|null, memo, createdAt }
+                  （payment は支出のときだけ。収入は null）
    - fixedCosts : 固定費（毎月自動で支出に入る）
-                  { id, name, amount, categoryId, from: "YYYY-MM", until: "YYYY-MM"|null }
+                  { id, name, amount, categoryId, payment, from: "YYYY-MM", until: "YYYY-MM"|null }
+                  payment は支払い方法（表示だけ。"bank" は口座引き落とし）。版1のころに登録したものは null（未設定）
                   from の月から until の月まで（until が null なら、ずっと）含める
    - savings    : 貯金の記録 { id, amount, date, memo, createdAt }（取り崩しは amount がマイナス）
    - savingsGoal: 貯金の目標金額（数字。未設定は null）
@@ -91,7 +93,8 @@ const Records = {
    （過去の月の集計が、あとから変わらないようにするため） */
 const FixedCosts = {
   all() {
-    return AppStorage.load("fixedCosts", []);
+    // 支払い方法がない古いデータは「未設定（null）」として扱う
+    return AppStorage.load("fixedCosts", []).map((item) => ({ ...item, payment: item.payment ?? null }));
   },
 
   // 指定した月に含まれる固定費
@@ -186,7 +189,8 @@ const InputPrefs = {
    データの形を変えたら VERSION を上げ、migrate() で古い形も読めるようにする。 */
 const Backup = {
   APP_MARK: "kakeibo-backup",
-  VERSION: 1,
+  // 版1：最初の形 ／ 版2：固定費に支払い方法（payment）がついた
+  VERSION: 2,
   KEYS: ["records", "fixedCosts", "savings", "savingsGoal"],
 
   // 今のデータをまとめる
@@ -226,11 +230,16 @@ const Backup = {
     return { backup: { ...backup, data } };
   },
 
-  // 古い版のバックアップを、今の形に直す（今は版1だけなので、そのまま）
+  // 古い版のバックアップを、今の形に直す
   migrate(version, data) {
+    let fixedCosts = Array.isArray(data.fixedCosts) ? data.fixedCosts : [];
+    if (version < 2) {
+      // 版1の固定費には支払い方法がないので「未設定」にする
+      fixedCosts = fixedCosts.map((item) => ({ ...item, payment: null }));
+    }
     return {
       records: data.records || [],
-      fixedCosts: data.fixedCosts || [],
+      fixedCosts,
       savings: data.savings || [],
       savingsGoal: data.savingsGoal ?? null,
     };

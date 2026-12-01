@@ -42,10 +42,21 @@ const APP_CONFIG = {
     { id: "otherIncome", name: "その他", color: "other" },
   ],
 
-  // 支払い方法（支出のみ）
+  // 支払い方法（入力画面で選ぶもの）。id は保存に使うので、あとから変えない
   payments: [
     { id: "cash", name: "現金" },
     { id: "credit", name: "クレカ" },
     { id: "emoney", name: "電子マネー" },
   ],
+
+  // 固定費の支払い方法（表示するだけで、支払い方法別の集計には入れない）
+  fixedPayments: [
+    { id: "bank", name: "口座引き落とし" },
+    { id: "credit", name: "クレカ" },
+    { id: "emoney", name: "電子マネー" },
+    { id: "cash", name: "現金" },
+  ],
+
+  // 固定費を新しく追加するときに、最初に選ばれている支払い方法
+  defaultFixedPayment: "bank",
 };

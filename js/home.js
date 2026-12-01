@@ -70,10 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
       h(
         "ul",
         { class: "plain-list" },
-        summary.fixedList.map((item) => {
-          const category = Categories.find("expense", item.categoryId);
-          return h("li", { class: "line-row" }, h("span", { class: "line-name" }, categoryDot(category), h("span", {}, item.name)), h("span", { class: "line-value" }, Money.format(item.amount)));
-        })
+        summary.fixedList.map((item) => h("li", { class: "line-row" }, fixedCostName(item), h("span", { class: "line-value" }, Money.format(item.amount))))
       ),
       h("div", { class: "line-row is-total" }, h("span", {}, "固定費合計"), h("span", { class: "line-value" }, Money.format(summary.fixedTotal))),
       h("p", { class: "note" }, "毎月、入力しなくても支出と残高に自動で含まれます。通常の記録とは別なので、二重に数えることはありません。")
@@ -82,18 +79,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- 支払い方法別の支出 ---------- */
   function paymentCard(summary) {
-    const used = APP_CONFIG.payments.filter((payment) => summary.byPayment[payment.id] > 0);
     return h(
       "section",
       { class: "card" },
       h("h2", { class: "card-title" }, "支払い方法別の支出"),
-      used.length === 0
-        ? h("p", { class: "note" }, "この月の支出の記録はまだありません。")
-        : h(
-            "ul",
-            { class: "plain-list" },
-            used.map((payment) => h("li", { class: "line-row" }, h("span", {}, payment.name), h("span", { class: "line-value" }, Money.format(summary.byPayment[payment.id]))))
-          ),
+      paymentList(summary, false),
       h("p", { class: "note" }, "クレカ・電子マネーも現金と同じ扱いです。使った日に支出として数えるので、後の引き落としで二重に数えることはありません。固定費はここには入りません。")
     );
   }

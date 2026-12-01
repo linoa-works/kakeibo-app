@@ -77,28 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- 支払い方法別の支出（棒は支出全体に対する割合） ---------- */
   function paymentCard(summary) {
-    const used = APP_CONFIG.payments.filter((payment) => summary.byPayment[payment.id] > 0);
     return h(
       "section",
       { class: "card" },
       h("h2", { class: "card-title" }, "支払い方法別の支出"),
-      used.length === 0
-        ? h("p", { class: "note" }, "この月の支出の記録はまだありません。")
-        : h(
-            "ul",
-            { class: "plain-list" },
-            used.map((payment) => {
-              const amount = summary.byPayment[payment.id];
-              const ratio = summary.expense > 0 ? Math.min(amount / summary.expense, 1) : 0;
-              return h(
-                "li",
-                { class: "meter-row" },
-                h("div", { class: "line-row" }, h("span", {}, payment.name), h("span", { class: "line-value" }, Money.format(amount))),
-                h("div", { class: "meter", role: "img", "aria-label": `支出全体の${percent(amount, summary.expense)}` }, h("span", { class: "meter-bar", style: { width: `max(${(ratio * 100).toFixed(1)}%, 8px)` } }))
-              );
-            })
-          ),
-      used.length > 0 ? h("p", { class: "note" }, "棒の長さは、この月の支出全体（固定費をふくむ）に対する割合です。") : null
+      paymentList(summary, true),
+      summary.variableExpense > 0 ? h("p", { class: "note" }, "固定費はここには入りません。棒の長さは、この月の支出全体（固定費をふくむ）に対する割合です。") : null
     );
   }
 
