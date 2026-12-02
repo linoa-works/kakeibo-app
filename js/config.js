@@ -43,13 +43,13 @@ const APP_CONFIG = {
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）
   expenseCategories: [
     { id: "food", name: "食費", color: "food" },
-    { id: "daily", name: "日用品", color: "daily" },
+    { id: "eatout", name: "外食", color: "eatout" },
     { id: "transport", name: "交通費", color: "transport" },
     { id: "commute", name: "定期代", color: "commute" },
     { id: "beauty", name: "美容", color: "beauty" },
     { id: "oshi", name: "推し活", color: "oshi" },
     { id: "shopping", name: "買い物", color: "shopping" },
-    { id: "eatout", name: "外食", color: "eatout" },
+    { id: "daily", name: "日用品", color: "daily" },
     { id: "rent", name: "家賃", color: "rent" },
     { id: "utility", name: "光熱費", color: "utility" },
     { id: "medical", name: "医療", color: "medical" },
