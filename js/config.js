@@ -5,7 +5,7 @@
 const APP_CONFIG = {
   appName: "家計簿",
   // アプリの版。main に入れて公開するたびに上げる（上がると、開いたときに自動の控えを取る）
-  version: "1.9.0",
+  version: "1.10.0",
   // アプリ名の下に出す、小さな英字
   appSubtitle: "money diary",
 
@@ -72,7 +72,10 @@ const APP_CONFIG = {
   // 収入のカテゴリ
   incomeCategories: [
     { id: "salary", name: "給料", color: "salary" },
-    { id: "bonus", name: "賞与", color: "bonus" },
+    { id: "dosa", name: "DOSA", color: "dosa" },
+    { id: "advanceCommission", name: "立替+歩合", color: "advance-commission" },
+    // 賞与は選べなくした（hidden）。前に記録したものの表示のために残している
+    { id: "bonus", name: "賞与", color: "bonus", hidden: true },
     { id: "side", name: "副業", color: "side" },
     { id: "extra", name: "臨時収入", color: "extra" },
     { id: "otherIncome", name: "その他", color: "other" },

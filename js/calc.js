@@ -108,7 +108,8 @@ const Categories = {
    * keepId：今の記録が使っているカテゴリ。選べないカテゴリでも、修正のときは残しておく
    */
   choices(type, where, keepId = null) {
-    if (type === "income") return APP_CONFIG.incomeCategories;
+    // hidden のカテゴリは選べない（前の記録を修正するときだけ残す）
+    if (type === "income") return APP_CONFIG.incomeCategories.filter((category) => !category.hidden || category.id === keepId);
     const list = APP_CONFIG.expenseCategories.filter((category) => !category.use || category.use === "both" || category.use === where || category.id === keepId);
     if (where !== "fixed") return list;
     // 固定費は、決めた順番にならべる（順番にないものは最後）
