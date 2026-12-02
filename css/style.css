@@ -59,8 +59,7 @@
   --cal-spent: #b3a89d;           /* 使った日の金額の文字 */
   --cal-selected: #fdf4f6;        /* 選んだ日の背景 */
   --cal-selected-line: #f1c3cc;   /* 選んだ日のふち */
-  --cal-today: #fbe3a4;           /* 今日の丸 */
-  --cal-today-text: #463f3a;      /* 今日の数字 */
+  --cal-today: #fdf1d0;           /* 今日のマスの背景（うすいバター色） */
 
   /* シールの色（js/stickers.js の f-○○ と名前を合わせる） */
   --st-line: #5e5048;        /* 線・目 */
@@ -96,7 +95,7 @@
   --font-base: "Quicksand", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
 
   /* 韓国風のやわらかい色（グラデーションと、うすいふち） */
-  --grad-summary: linear-gradient(135deg, #fff3d4 0%, #fde5ea 55%, #e4eefb 100%); /* この月の残り */
+  --grad-summary: linear-gradient(135deg, #fff4ef 0%, #fde8ea 55%, #f9dfe6 100%); /* この月の残り（ピーチからピンク） */
   --grad-savings: linear-gradient(135deg, #fdf1d2 0%, #fbe7d9 50%, #e9f2e3 100%); /* 貯金 */
   --color-hairline: rgba(70, 63, 58, 0.06);  /* カードのうすいふち */
   --color-nav-active: #fdeef1;               /* 下のタブで選んでいるところ */
@@ -1455,16 +1454,10 @@ label {
   opacity: 0.45;
 }
 
-.cal-cell.is-today .cal-day {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.75em;
-  height: 1.75em;
-  margin-top: -2px;
-  border-radius: 50%;
+/* 今日：マス全体の背景に、うすく色をつける */
+.cal-cell.is-today {
+  border-radius: 14px;
   background: var(--cal-today);
-  color: var(--cal-today-text);
 }
 
 .cal-amount {
