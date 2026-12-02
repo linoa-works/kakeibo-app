@@ -9,7 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const render = (ym) => {
     const summary = Summary.month(ym);
-    content.replaceChildren(
+    // お知らせがないとき（null）は、何も置かない
+    const parts = [
       backupReminder(),
       summaryCard(summary, ym),
       h("a", { class: "primary-button", href: "input.html" }, "＋ 支出・収入を入力する"),
@@ -19,8 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
       recentCard(summary, () => {
         showAll = true;
         render(ym);
-      })
-    );
+      }),
+    ];
+    content.replaceChildren(...parts.filter(Boolean));
   };
 
   const initial = monthFromParam();
@@ -41,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "section",
       { class: "summary-card", "aria-label": "この月の残り" },
       h("p", { class: "summary-label" }, "この月の残り（収入 − 支出）"),
-      h("p", { class: "summary-value" }, Money.format(summary.remain)),
+      countUpValue(summary.remain),
       h("p", { class: "summary-status" + (isPlus ? "" : " is-minus") }, status, isPlus && summary.remain > 0 ? icon("sparkle", "sparkle") : null),
       h(
         "div",

@@ -64,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
       { class: "summary-card savings-hero", "aria-label": "貯まった金額" },
       icon("moneyBag", "money-bag is-hero"),
       h("p", { class: "summary-label" }, month === Month.current() ? "貯まった金額" : `${Month.label(month)}末の貯金`),
-      h("p", { class: "summary-value" }, Money.format(total)),
+      countUpValue(total),
       h("p", { class: "savings-goal-text" }, goalText),
       meter
     );

@@ -2,68 +2,68 @@
    色と字体の設定（ここを変えると、アプリ全体の色が変わる）
    ========================================= */
 :root {
-  --color-bg: #f8f5ef;            /* 背景 */
+  --color-bg: #faf8f4;            /* 背景 */
   --color-card: #ffffff;          /* カード */
-  --color-text: #5b4a3b;          /* 文字 */
-  --color-strong: #4a3b2e;        /* 大きな数字・見出し */
-  --color-sub: #8f8172;           /* 薄い文字（説明文など） */
-  --color-placeholder: #b5aa9d;   /* 入力欄の例の文字 */
-  --color-line: #e8dfd1;          /* 区切り線 */
-  --color-summary: #d8c7a9;       /* 「この月の残り」の背景 */
-  --color-summary-inner: #e9dfd2; /* 「収入」「支出」の小さな箱 */
-  --color-primary: #c6ad86;       /* 大きなボタン */
-  --color-primary-hover: #bba078; /* 大きなボタン（押す前に指を乗せたとき） */
-  --color-chip: #efe6da;          /* 選ぶボタン・小さなボタンの背景 */
-  --color-nav: #fbf9f5;           /* 下のタブの背景 */
-  --color-income: #5f9a72;        /* 収入の金額 */
-  --color-danger: #b0574a;        /* 赤字・削除 */
-  --color-danger-light: #f6e3df;  /* 注意の背景 */
-  --color-icon-soft: #f3ece2;     /* タブの絵の塗り */
-  --color-icon-accent: #e9c98a;   /* タブの絵のアクセント */
-  --color-bag: #f7e29b;           /* お金の袋 */
-  --color-bag-band: #e3ad55;      /* お金の袋のひも */
-  --color-bag-line: #6b4a33;      /* お金の袋の線 */
-  --color-backdrop: rgba(74, 59, 46, 0.35); /* メニューを開いたときの暗い幕 */
+  --color-text: #5e5650;          /* 文字 */
+  --color-strong: #463f3a;        /* 大きな数字・見出し */
+  --color-sub: #a39a92;           /* 薄い文字（説明文など） */
+  --color-placeholder: #cbc3bb;   /* 入力欄の例の文字 */
+  --color-line: #f0ebe5;          /* 区切り線 */
+  --color-summary: #fdf2d3;       /* 「この月の残り」の背景 */
+  --color-summary-inner: rgba(255, 255, 255, 0.7); /* 「収入」「支出」の小さな箱 */
+  --color-primary: #f7d9df;       /* 大きなボタン */
+  --color-primary-hover: #f2ccd4; /* 大きなボタン（押す前に指を乗せたとき） */
+  --color-chip: #f5f2ed;          /* 選ぶボタン・小さなボタンの背景 */
+  --color-nav: rgba(255, 255, 255, 0.86);           /* 下のタブの背景 */
+  --color-income: #6ea98a;        /* 収入の金額 */
+  --color-danger: #d07b7b;        /* 赤字・削除 */
+  --color-danger-light: #fbecec;  /* 注意の背景 */
+  --color-icon-soft: #f7f3ee;     /* タブの絵の塗り */
+  --color-icon-accent: #f7d3db;   /* タブの絵のアクセント */
+  --color-bag: #fbe9ae;           /* お金の袋 */
+  --color-bag-band: #f2c38e;      /* お金の袋のひも */
+  --color-bag-line: #6b5a4c;      /* お金の袋の線 */
+  --color-backdrop: rgba(70, 63, 58, 0.22); /* メニューを開いたときの暗い幕 */
   --color-on-dark: #ffffff;       /* 濃い背景の上の文字 */
-  --color-chart: #b8996b;         /* 棒グラフ・折れ線グラフの色 */
-  --color-chart-soft: rgba(184, 153, 107, 0.18); /* 折れ線グラフの下の塗り */
-  --color-meter: #c6ad86;         /* 割合の棒 */
-  --color-meter-track: #efe6da;   /* 割合の棒の下地 */
-  --color-dot-edge: rgba(91, 74, 59, 0.12); /* 色の丸のふち */
+  --color-chart: #a7c5e8;         /* 棒グラフ・折れ線グラフの色 */
+  --color-chart-soft: rgba(167, 197, 232, 0.28); /* 折れ線グラフの下の塗り */
+  --color-meter: #b7d2ee;         /* 割合の棒 */
+  --color-meter-track: #f2efea;   /* 割合の棒の下地 */
+  --color-dot-edge: rgba(70, 63, 58, 0.08); /* 色の丸のふち */
 
   /* カテゴリの色（js/config.js の color と名前を合わせる） */
-  --cat-food: #eaa7b5;
-  --cat-daily: #f2cf8a;
-  --cat-transport: #a9d3e6;
-  --cat-commute: #8dbfe8;
-  --cat-beauty: #c9a3e0;
-  --cat-oshi: #e47fa6;
-  --cat-shopping: #eeaacb;
-  --cat-eatout: #eeb98f;
-  --cat-rent: #bfdcbc;
-  --cat-utility: #e5c24f;
-  --cat-medical: #9fd3c0;
-  --cat-social: #a9b3e3;
-  --cat-advance-transport: #86c995;
-  --cat-advance-food: #f3cfd5;
-  --cat-salary: #8cc49c;
-  --cat-bonus: #e5c24f;
-  --cat-side: #a9d3e6;
-  --cat-extra: #eeb98f;
-  --cat-other: #dfe2ea;
+  --cat-food: #f5c2cc;
+  --cat-daily: #f8e2a6;
+  --cat-transport: #c4def0;
+  --cat-commute: #b5d3f0;
+  --cat-beauty: #dccbef;
+  --cat-oshi: #f2b3c8;
+  --cat-shopping: #f6cadd;
+  --cat-eatout: #f7d3b5;
+  --cat-rent: #cfe5cc;
+  --cat-utility: #f3dc8e;
+  --cat-medical: #bfe3d6;
+  --cat-social: #c8cef0;
+  --cat-advance-transport: #b7dfbe;
+  --cat-advance-food: #f8dde1;
+  --cat-salary: #bfe0c8;
+  --cat-bonus: #f3dc8e;
+  --cat-side: #c4def0;
+  --cat-extra: #f7d3b5;
+  --cat-other: #e6e8ee;
 
   /* カレンダーの色 */
-  --cal-sunday: #c0673f;          /* 日曜の文字 */
-  --cal-saturday: #3f5f95;        /* 土曜の文字 */
-  --cal-rule: #b9a89a;            /* カレンダーの罫線 */
-  --cal-spent: #a08670;           /* 使った日の金額の文字 */
-  --cal-selected: #f6eee3;        /* 選んだ日の背景 */
-  --cal-selected-line: #c6ad86;   /* 選んだ日のふち */
-  --cal-today: #c6ad86;           /* 今日の丸 */
-  --cal-today-text: #ffffff;      /* 今日の数字 */
+  --cal-sunday: #df8d8d;          /* 日曜の文字 */
+  --cal-saturday: #7f9fcc;        /* 土曜の文字 */
+  --cal-rule: #efe9e2;            /* カレンダーの罫線 */
+  --cal-spent: #b3a89d;           /* 使った日の金額の文字 */
+  --cal-selected: #fdf4f6;        /* 選んだ日の背景 */
+  --cal-selected-line: #f1c3cc;   /* 選んだ日のふち */
+  --cal-today: #fbe3a4;           /* 今日の丸 */
+  --cal-today-text: #463f3a;      /* 今日の数字 */
 
   /* シールの色（js/stickers.js の f-○○ と名前を合わせる） */
-  --st-line: #5b4a3b;        /* 線・目 */
+  --st-line: #5e5048;        /* 線・目 */
   --st-edge: #ffffff;        /* シールのふち */
   --st-white: #fffdf8;       /* 白いもの */
   --st-cream: #fbf1dc;       /* クリーム色 */
@@ -90,20 +90,35 @@
   --st-coffee: #b4835c;      /* コーヒー */
   --st-soda: #a8dc98;        /* メロンソーダ */
   --st-tea: #e3b47c;         /* 紅茶 */
-  --st-shadow: rgba(91, 74, 59, 0.28);  /* シールの影 */
+  --st-shadow: rgba(70, 63, 58, 0.18);  /* シールの影 */
 
-  /* 字体：丸みのあるゴシック体でそろえる */
-  --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  /* 字体：英字と数字は丸いQuicksand、日本語は丸ゴシックのZen Maru Gothic */
+  --font-base: "Quicksand", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
 
-  --radius-card: 22px;
-  --radius-box: 16px;
+  /* 韓国風のやわらかい色（グラデーションと、うすいふち） */
+  --grad-summary: linear-gradient(135deg, #fff3d4 0%, #fde5ea 55%, #e4eefb 100%); /* この月の残り */
+  --grad-savings: linear-gradient(135deg, #fdf1d2 0%, #fbe7d9 50%, #e9f2e3 100%); /* 貯金 */
+  --color-hairline: rgba(70, 63, 58, 0.06);  /* カードのうすいふち */
+  --color-nav-active: #fdeef1;               /* 下のタブで選んでいるところ */
+  --color-header-sub: #c0b6ad;               /* アプリ名の下の英字 */
+  --color-grain: 0.035;                      /* 紙のようなざらつきの濃さ */
+
+  /* 動き */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --color-sheet-backdrop: rgba(70, 63, 58, 0.28); /* シートの後ろのうすい幕 */
+  --color-grabber: #e4ddd5;                        /* シートのつまみ */
+
+  --radius-card: 26px;
+  --radius-box: 18px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(91, 74, 59, 0.05), 0 8px 24px -14px rgba(91, 74, 59, 0.25);
-  --shadow-button: 0 6px 16px -8px rgba(91, 74, 59, 0.45);
-  --shadow-focus: 0 0 0 3px rgba(198, 173, 134, 0.55);
+  --shadow-card: 0 1px 2px rgba(70, 63, 58, 0.03), 0 8px 24px -10px rgba(70, 63, 58, 0.10);
+  --shadow-button: 0 6px 18px -6px rgba(236, 170, 184, 0.55);
+  --shadow-focus: 0 0 0 3px rgba(241, 195, 204, 0.6);
 
   --content-width: 600px;          /* 中身の最大の幅 */
-  --bottom-nav-height: 72px;       /* 下のタブの高さ */
+  --bottom-nav-height: 92px;       /* 下のタブの高さ */
 }
 
 /* =========================================
@@ -1724,5 +1739,412 @@ label {
   .sticker-choice > span:last-child {
     font-size: 9.5px;
     letter-spacing: -0.06em;
+  }
+}
+
+/* =========================================
+   韓国風の仕上げ（淡くてやわらかい見た目）
+   上で決めた形を、ここでやさしく上書きする
+   ========================================= */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-primary);
+}
+
+/* 紙のような、ごくうすいざらつき（さわっても反応しない飾り） */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: var(--color-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 上の帯：アプリ名の下に小さな英字 */
+.header-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  font-size: 17px;
+  letter-spacing: 0.16em;
+}
+
+.header-title small {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--color-header-sub);
+}
+
+.round-button {
+  border-color: var(--color-hairline);
+  box-shadow: 0 2px 10px -4px rgba(70, 63, 58, 0.12);
+}
+
+/* カード：白に、うすいふちと、ふんわりした影 */
+.card {
+  border: 1px solid var(--color-hairline);
+}
+
+.card-title {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+/* 数字は少し細めで、すっきり */
+.summary-value,
+.month-label,
+.line-value,
+.record-amount,
+.balance-value,
+.summary-box-value,
+.amount-input,
+.cal-day,
+.donut-center-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.month-label {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* この月の残り・貯金：パステルのグラデーション */
+.summary-card {
+  background: var(--grad-summary);
+  border: 1px solid var(--color-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.savings-hero {
+  background: var(--grad-savings);
+}
+
+.summary-value {
+  font-weight: 700;
+  font-size: clamp(38px, 11vw, 50px);
+}
+
+.summary-box {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* ボタン：ふっくらしたピル型 */
+.primary-button {
+  letter-spacing: 0.1em;
+  transition: transform 0.2s var(--ease-out-expo), background-color 0.2s;
+}
+
+.summary-action {
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.chip,
+.chip-button,
+.segmented-item,
+.sticker-choice,
+.secondary-button,
+.danger-button,
+.round-button,
+.summary-action,
+.cal-cell {
+  transition: transform 0.18s var(--ease-out-expo), background-color 0.2s, box-shadow 0.2s;
+}
+
+/* 押したときに、少しだけしずむ */
+button:active,
+.primary-button:active,
+.chip-button:active,
+.summary-action:active,
+.secondary-button:active {
+  transform: scale(0.97);
+}
+
+.chip {
+  min-height: 44px;
+  padding: 7px 15px;
+  border: 1px solid transparent;
+  font-size: 16px;
+}
+
+.chip.is-selected {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 12px -6px rgba(70, 63, 58, 0.25);
+}
+
+.segmented-item.is-selected {
+  box-shadow: 0 2px 10px -4px rgba(70, 63, 58, 0.18);
+}
+
+/* 下のタブ：うかんだ、すりガラスのピル */
+.bottom-nav {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  max-width: calc(var(--content-width) - 8px);
+  margin: 0 auto;
+  padding: 6px;
+  gap: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 30px;
+  background: var(--color-nav);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 10px 30px -12px rgba(70, 63, 58, 0.28), 0 0 0 1px var(--color-hairline);
+}
+
+.bottom-nav-item {
+  min-height: 54px;
+  border-radius: 24px;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.bottom-nav-item.is-active {
+  background: var(--color-nav-active);
+}
+
+.nav-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.nav-icon svg {
+  stroke-width: 1.5;
+}
+
+/* メニュー */
+.drawer-panel {
+  border-radius: 0 28px 28px 0;
+}
+
+.drawer-link.is-active {
+  background: var(--color-nav-active);
+}
+
+/* お知らせ */
+.notice {
+  border: 1px solid var(--color-hairline);
+}
+
+/* カレンダー：選んだ日は、やわらかいピンクのふち */
+.cal-cell {
+  border-radius: 0;
+}
+
+.cal-cell.is-selected {
+  border-radius: 14px;
+}
+
+/* 下のタブが浮いたので、短いお知らせを少し上に出す */
+.toast {
+  border-radius: 20px;
+  background: rgba(70, 63, 58, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* =========================================
+   カレンダー：下から出てくる内訳のシート
+   ========================================= */
+.day-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.5s;
+}
+
+.day-sheet.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.day-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-sheet-backdrop);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.day-sheet.is-open .day-sheet-backdrop {
+  opacity: 1;
+}
+
+.day-sheet-panel {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  max-width: calc(var(--content-width) - 8px);
+  max-height: min(82vh, 760px);
+  max-height: min(82dvh, 760px);
+  margin: 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 30px;
+  background: var(--color-card);
+  box-shadow: 0 -10px 40px -14px rgba(70, 63, 58, 0.3);
+  transform: translateY(calc(100% + 24px));
+  transition: transform 0.5s var(--ease-sheet);
+}
+
+.day-sheet.is-open .day-sheet-panel {
+  transform: none;
+}
+
+.day-sheet-grabber {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 2px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.day-sheet-grabber span {
+  width: 44px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-grabber);
+}
+
+.day-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 18px 6px 24px;
+}
+
+.day-sheet-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.day-sheet-close {
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+  background: var(--color-chip);
+}
+
+.day-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 24px 24px;
+}
+
+.day-sheet-lead {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.day-sheet-total {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  border-radius: var(--radius-box);
+  background: var(--grad-summary);
+}
+
+.day-sheet-amount {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-sheet .sticker.is-large {
+  width: 104px;
+  height: 104px;
+}
+
+/* シートを開いているときは、後ろの画面を動かさない */
+body.is-sheet-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-sheet,
+  .day-sheet-backdrop,
+  .day-sheet-panel {
+    transition-duration: 0.001s;
+    transition-delay: 0s;
+  }
+}
+
+/* =========================================
+   動き
+   ・開いたとき：カードが下から、ふわっとぼかしがとれて出てくる（順番に少しずつ）
+   ・シールを貼ったとき：ぽんっとはねる
+   ・動きを減らす設定の人には、動きを出さない
+   ========================================= */
+.rise {
+  animation: rise 0.8s var(--ease-out-expo) both;
+  animation-delay: calc(var(--rise-index, 0) * 70ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+.sticker.is-pop {
+  animation: sticker-pop 0.5s var(--ease-spring) both;
+}
+
+@keyframes sticker-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .sticker.is-pop {
+    animation: none;
+  }
+
+  button:active,
+  .primary-button:active,
+  .chip-button:active,
+  .summary-action:active,
+  .secondary-button:active {
+    transform: none;
   }
 }

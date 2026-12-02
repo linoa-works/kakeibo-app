@@ -4,6 +4,8 @@
    ========================================= */
 const APP_CONFIG = {
   appName: "家計簿",
+  // アプリ名の下に出す、小さな英字
+  appSubtitle: "money diary",
 
   // 1回に入力できる金額の上限（円）
   maxAmount: 99999999,

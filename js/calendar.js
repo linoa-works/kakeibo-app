@@ -1,7 +1,8 @@
 /* =========================================
    カレンダー画面（ノーマネーデー）
    - お金を使わなかった日（今日まで）には、自動でシールが貼られる
-   - 日にちを押すと、その日の支出を見たり、シールを貼り替えたりできる
+   - 日にちを押すと、画面の下から大きなシートが出て、その日の内訳が見られる
+     （ノーマネーデーなら、シールを貼り替えられる）
    - 数えるのは記録した支出だけ（収入・固定費は入れない）
    ========================================= */
 
@@ -11,23 +12,77 @@ document.addEventListener("DOMContentLoaded", () => {
   const main = document.getElementById("calendar");
   const content = h("div", { class: "stack" });
   let month = monthFromParam();
-  let selected = null;
+  let selected = null; // シートで見ている日
+  let poppedDate = null; // シールを貼ったばかりの日（ぽんっと動かす）
+
+  /* ---------- 下から出るシート（ページに1つだけ作っておく） ---------- */
+  const sheetBody = h("div", { class: "day-sheet-body" });
+  const sheetTitle = h("h2", { class: "day-sheet-title", id: "day-sheet-title" });
+  const closeButton = h("button", { type: "button", class: "round-button is-small day-sheet-close", "aria-label": "閉じる", onclick: () => closeSheet() }, icon("close"));
+  const grabber = h("div", { class: "day-sheet-grabber", "aria-hidden": "true" }, h("span"));
+  const panel = h(
+    "div",
+    { class: "day-sheet-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "day-sheet-title" },
+    grabber,
+    h("div", { class: "day-sheet-head" }, sheetTitle, closeButton),
+    sheetBody
+  );
+  const daySheet = h("div", { class: "day-sheet", id: "day-sheet" }, h("div", { class: "day-sheet-backdrop", onclick: () => closeSheet() }), panel);
+  document.body.append(daySheet);
+  let returnFocus = null;
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && daySheet.classList.contains("is-open")) closeSheet();
+  });
+
+  // つまみを下に引っぱると閉じる
+  let dragStart = null;
+  grabber.addEventListener("pointerdown", (event) => {
+    dragStart = event.clientY;
+    grabber.setPointerCapture(event.pointerId);
+  });
+  grabber.addEventListener("pointermove", (event) => {
+    if (dragStart === null) return;
+    const distance = Math.max(0, event.clientY - dragStart);
+    panel.style.transform = `translateY(${distance}px)`;
+  });
+  grabber.addEventListener("pointerup", (event) => {
+    if (dragStart === null) return;
+    const distance = event.clientY - dragStart;
+    dragStart = null;
+    panel.style.transform = "";
+    if (distance > 80) closeSheet();
+  });
+
+  function openSheet(date, trigger) {
+    selected = date;
+    returnFocus = trigger || null;
+    renderSheet();
+    daySheet.classList.add("is-open");
+    document.body.classList.add("is-sheet-open");
+    render();
+    closeButton.focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    daySheet.classList.remove("is-open");
+    document.body.classList.remove("is-sheet-open");
+    const date = selected;
+    selected = null;
+    render();
+    // 閉じたら、押した日にちのマスに戻る
+    const cell = document.querySelector(`.cal-cell[data-date="${date}"]`);
+    (cell || returnFocus)?.focus({ preventScroll: true });
+  }
 
   main.append(
     monthNav(month, (ym) => {
       month = ym;
-      selected = defaultSelected();
       render();
     }),
     content
   );
-  selected = defaultSelected();
   render();
-
-  // はじめに選んでおく日（今月なら今日）
-  function defaultSelected() {
-    return month === Month.current() ? DateUtil.today() : null;
-  }
 
   function render() {
     const today = DateUtil.today();
@@ -45,15 +100,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let streak = 0;
     for (let i = pastDays.length - 1; i >= 0 && !days[pastDays[i]]; i--) streak++;
 
-    content.replaceChildren(
-      sheet(year, mon, dayCount, dateOf, days, today),
-      statsCard(pastDays.length, nmdCount, streak),
-      detailCard(days, today)
-    );
+    content.replaceChildren(calendarCard(year, mon, dayCount, dateOf, days, today), statsCard(pastDays.length, nmdCount, streak));
+    poppedDate = null;
   }
 
   /* ---------- カレンダー ---------- */
-  function sheet(year, mon, dayCount, dateOf, days, today) {
+  function calendarCard(year, mon, dayCount, dateOf, days, today) {
     const start = APP_CONFIG.weekStartsOn;
     const weekClass = (w) => (w === 0 ? " is-sunday" : w === 6 ? " is-saturday" : "");
 
@@ -81,21 +133,17 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (!isFuture) {
         const id = StickerArt.forDate(date);
         label += `、ノーマネーデー（シール：${StickerArt.name(id)}）`;
-        inside = StickerArt.element(id, "sticker is-cell", StickerArt.tilt(date));
+        inside = StickerArt.element(id, "sticker is-cell" + (date === poppedDate ? " is-pop" : ""), StickerArt.tilt(date));
       }
       cells.push(
         h(
           "button",
           {
             type: "button",
+            "data-date": date,
             class: "cal-cell" + (date === selected ? " is-selected" : "") + (date === today ? " is-today" : "") + (isFuture ? " is-future" : ""),
-            "aria-label": label,
-            "aria-pressed": String(date === selected),
-            onclick: () => {
-              selected = date;
-              render();
-              document.getElementById("day-detail")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            },
+            "aria-label": label + "（押すと内訳が出ます）",
+            onclick: (event) => openSheet(date, event.currentTarget),
           },
           h("span", { class: "cal-day" + weekClass(w) }, d),
           inside
@@ -127,37 +175,45 @@ document.addEventListener("DOMContentLoaded", () => {
         h("div", { class: "calendar-stat" }, h("span", { class: "balance-label" }, "使った日"), h("span", { class: "balance-value" }, `${pastCount - nmdCount}日`))
       ),
       streak >= 2 && month === Month.current() ? h("p", { class: "calendar-streak" }, `今日まで${streak}日つづけて、ノーマネーデーです`) : null,
-      h("p", { class: "note" }, "記録した支出で数えます。収入と固定費は入りません。今日より先の日は数えません。")
+      h("p", { class: "note" }, "日にちを押すと、その日の内訳が大きく出ます。記録した支出で数え、収入と固定費は入りません。今日より先の日は数えません。")
     );
   }
 
-  /* ---------- 選んだ日の中身（支出の一覧・シールの貼り替え） ---------- */
-  function detailCard(days, today) {
-    const card = h("section", { class: "card", id: "day-detail" });
-    if (!selected) {
-      card.append(h("p", { class: "note is-tight" }, "日にちを押すと、その日の支出が見られます。ノーマネーデーなら、シールを貼り替えられます。"));
-      return card;
-    }
+  /* ---------- シートの中身（選んだ日の内訳・シールの貼り替え） ---------- */
+  function renderSheet() {
+    const today = DateUtil.today();
     const [, m, d] = selected.split("-").map(Number);
-    const title = `${m}月${d}日`;
+    const weekday = ["日", "月", "火", "水", "木", "金", "土"][new Date(selected.replaceAll("-", "/")).getDay()];
+    sheetTitle.textContent = `${m}月${d}日（${weekday}）`;
 
+    const parts = [];
     if (selected > today) {
-      card.append(h("h2", { class: "card-title" }, title), h("p", { class: "note is-tight" }, "まだ先の日です。"));
-      return card;
+      parts.push(h("p", { class: "day-sheet-lead" }, "まだ先の日です。"), h("p", { class: "note" }, "この日になって、お金を使わなかったら、シールが貼られます。"));
+    } else {
+      const list = Summary.sortNewest(Records.inMonth(selected.slice(0, 7)).filter((r) => r.type === "expense" && r.date === selected));
+      if (list.length > 0) {
+        const total = list.reduce((sum, r) => sum + r.amount, 0);
+        parts.push(
+          h("div", { class: "day-sheet-total" }, h("span", { class: "balance-label" }, "この日の支出"), h("span", { class: "day-sheet-amount" }, Money.format(total)), h("span", { class: "note is-tight" }, `${list.length}件`)),
+          h("div", { class: "record-list" }, list.map(recordRow)),
+          h("p", { class: "note" }, "記録を押すと、修正・削除ができます。")
+        );
+      } else {
+        parts.push(...nmdParts());
+      }
     }
-
-    const info = days[selected];
-    if (info) {
-      const list = Summary.sortNewest(Records.inMonth(month).filter((r) => r.type === "expense" && r.date === selected));
-      card.append(
-        h("h2", { class: "card-title" }, `${title}の支出`),
-        h("div", { class: "record-list" }, list.map(recordRow)),
-        h("p", { class: "note" }, `${list.length}件・合計 ${Money.format(info.amount)}。この日はお金を使ったので、シールはありません。`)
-      );
-      return card;
+    sheetBody.replaceChildren(...parts);
+    // 中身も、上から順にふわっと出す
+    if (!prefersReducedMotion()) {
+      [...sheetBody.children].forEach((child, index) => {
+        child.style.setProperty("--rise-index", index + 2);
+        child.classList.add("rise");
+      });
     }
+  }
 
-    // ノーマネーデー：シールを選ぶ
+  // ノーマネーデーの中身：大きなシールと、シール選び
+  function nmdParts() {
     const current = StickerArt.forDate(selected);
     const chosen = Stickers.chosen(selected);
     const choose = (id) => {
@@ -166,16 +222,23 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       toast(id ? `「${StickerArt.name(id)}」のシールを貼りました` : "おまかせのシールに戻しました");
+      poppedDate = selected;
+      const keepScroll = sheetBody.scrollTop;
+      renderSheet();
+      // 貼り替えたときは、中身をふわっと出し直さない（大きなシールだけ、ぽんっと動かす）
+      [...sheetBody.children].forEach((child) => child.classList.remove("rise"));
+      sheetBody.querySelector(".sticker.is-large")?.classList.add("is-pop");
+      sheetBody.scrollTop = keepScroll;
       render();
-      document.getElementById(id ? `sticker-${id}` : "sticker-auto")?.focus();
+      document.getElementById(id ? `sticker-${id}` : "sticker-auto")?.focus({ preventScroll: true });
     };
 
-    card.append(
+    return [
       h(
         "div",
         { class: "nmd-hero" },
         StickerArt.element(current, "sticker is-large", StickerArt.tilt(selected)),
-        h("div", { class: "nmd-text" }, h("span", { class: "card-title" }, `${title}はノーマネーデー！`), h("span", { class: "note is-tight" }, chosen ? "自分で選んだシールです。" : "シールはおまかせで貼られています。下から好きなシールに貼り替えられます。"))
+        h("div", { class: "nmd-text" }, h("span", { class: "day-sheet-lead" }, "ノーマネーデー！"), h("span", { class: "note is-tight" }, chosen ? "自分で選んだシールです。" : "シールはおまかせで貼られています。下から好きなシールに貼り替えられます。"))
       ),
       h("p", { class: "field-label" }, "シールを選ぶ"),
       h(
@@ -197,12 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
           )
         )
       ),
-      h(
-        "button",
-        { type: "button", id: "sticker-auto", class: "text-button", disabled: !chosen, onclick: () => choose(null) },
-        chosen ? "おまかせに戻す" : "今はおまかせです"
-      )
-    );
-    return card;
+      h("button", { type: "button", id: "sticker-auto", class: "text-button", disabled: !chosen, onclick: () => choose(null) }, chosen ? "おまかせに戻す" : "今はおまかせです"),
+    ];
   }
 });

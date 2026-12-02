@@ -153,7 +153,7 @@ function setupLayout() {
 
   // 上の帯
   const menuButton = h("button", { class: "round-button", type: "button", "aria-label": "メニューを開く", "aria-expanded": "false", "aria-controls": "drawer" }, icon("menu"));
-  const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html" }, APP_CONFIG.appName), h("span", { class: "header-spacer", "aria-hidden": "true" }));
+  const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html" }, APP_CONFIG.appName, h("small", {}, APP_CONFIG.appSubtitle)), h("span", { class: "header-spacer", "aria-hidden": "true" }));
   document.body.prepend(header);
 
   // 下のタブ
@@ -233,4 +233,59 @@ function monthFromParam() {
   return Month.isValid(ym) ? ym : Month.current();
 }
 
-document.addEventListener("DOMContentLoaded", setupLayout);
+/* ---------- 動き ---------- */
+// 動きを減らす設定になっているか
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// 開いたときに、カードを上から順に、ふわっと出す
+// （動きが動かなくても、カードはふつうに見えるようにしてある）
+function playEntrance() {
+  if (prefersReducedMotion()) return;
+  const main = document.querySelector("main");
+  if (!main) return;
+  const items = [];
+  [...main.children].forEach((child) => {
+    if (child.classList.contains("stack")) items.push(...child.children);
+    else items.push(child);
+  });
+  items.slice(0, 10).forEach((item, index) => {
+    item.style.setProperty("--rise-index", index);
+    item.classList.add("rise");
+    item.addEventListener("animationend", () => item.classList.remove("rise"), { once: true });
+  });
+}
+
+/**
+ * 金額が 0 から数え上がっていく動き（約0.9秒）
+ * 最後は必ず本当の金額になる
+ */
+function countUp(element, amount, format = Money.format) {
+  if (prefersReducedMotion() || amount === 0) {
+    element.textContent = format(amount);
+    return;
+  }
+  const start = performance.now();
+  const duration = 900;
+  const step = (now) => {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 4);
+    element.textContent = format(t < 1 ? Math.round(amount * eased) : amount);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// 大きな金額の部品（数え上がる動きつき。読み上げは最後の金額だけ）
+function countUpValue(amount) {
+  const element = h("p", { class: "summary-value", "aria-label": Money.format(amount) }, Money.format(amount));
+  countUp(element, amount);
+  return element;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupLayout();
+  // 各画面が中身を作り終わってから（このあとすぐ）、動きを始める
+  setTimeout(playEntrance, 0);
+});
