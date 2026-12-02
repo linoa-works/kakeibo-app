@@ -5,7 +5,7 @@
 const APP_CONFIG = {
   appName: "家計簿",
   // アプリの版。main に入れて公開するたびに上げる（上がると、開いたときに自動の控えを取る）
-  version: "1.10.0",
+  version: "1.11.0",
   // アプリ名の下に出す、小さな英字
   appSubtitle: "money diary",
 
@@ -61,8 +61,8 @@ const APP_CONFIG = {
     { id: "social", name: "交際費", color: "social", use: "variable" },
     { id: "entertainment", name: "娯楽費", color: "entertainment", use: "variable" },
     { id: "subscription", name: "サブスク", color: "subscription", use: "fixed" },
-    { id: "advanceTransport", name: "立て替え交通費", color: "advance-transport", use: "variable" },
-    { id: "advanceFood", name: "立て替え食費", color: "advance-food", use: "variable" },
+    { id: "advanceTransport", name: "立替交通費", color: "advance-transport", use: "variable" },
+    { id: "advanceFood", name: "立替食費", color: "advance-food", use: "variable" },
     { id: "otherExpense", name: "その他", color: "other", use: "variable" },
   ],
 

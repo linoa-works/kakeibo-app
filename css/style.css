@@ -2241,22 +2241,20 @@ body.is-sheet-open {
   }
 }
 
-/* 入力画面のカテゴリは3列にならべる（長い名前は2行になる） */
+/* 入力画面のカテゴリ：文字の長さに合わせて枠の幅が変わる（1行に収める） */
 #categories {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 #categories .chip {
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 48px;
-  padding: 6px 10px;
-  border-radius: 18px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
   font-size: 15px;
-  line-height: 1.25;
-  text-align: left;
+  white-space: nowrap;
 }
 
 #categories .chip .dot {
@@ -2270,154 +2268,15 @@ body.is-sheet-open {
   }
 
   #categories .chip {
-    gap: 5px;
-    padding: 6px 7px;
-    font-size: 13px;
-    letter-spacing: -0.03em;
+    gap: 6px;
+    padding: 6px 11px;
+    font-size: 14px;
   }
 
   #categories .chip .dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
   }
-
-  #categories .chip.is-selected .dot {
-    box-shadow: inset 0 0 0 1.5px var(--color-card);
-  }
-
-  .card:has(#categories) {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-}
-
-/* バックアップ画面：自動の控えの一覧 */
-.snapshot-list {
-  margin-top: 8px;
-}
-
-.snapshot-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.snapshot-row:last-child {
-  border-bottom: none;
-}
-
-.snapshot-time {
-  font-weight: 700;
-  color: var(--color-strong);
-}
-
-/* 修正の画面：新しい記録ではないことを、はっきり見せる */
-.edit-banner {
-  margin: -6px 0 18px;
-  padding: 14px 18px;
-  border: 1.5px dashed var(--cal-selected-line);
-  border-radius: var(--radius-box);
-  background: var(--cal-selected);
-}
-
-.edit-banner-title {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-strong);
-}
-
-.edit-banner-text {
-  margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--color-text);
-}
-
-.edit-banner-link {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-strong);
-}
-
-/* 修正中は、保存ボタンもピンクのふちで目立たせる */
-body.is-editing #submit-button {
-  box-shadow: inset 0 0 0 2px var(--cal-selected-line), var(--shadow-button);
-}
-
-/* 金額を入れる画面 */
-.dialog-amount {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.dialog-amount .amount-yen {
-  font-size: 22px;
-}
-
-.dialog-input {
-  font-size: 22px;
-  font-weight: 700;
-  text-align: right;
-}
-
-/* 固定費：毎月入力のものの金額ボタン */
-.amount-button {
-  flex-shrink: 0;
-  padding: 4px 0;
-  border: none;
-  background: none;
-  color: var(--color-strong);
-  font-weight: 700;
-  font-size: inherit;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.amount-button.is-empty {
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--cal-selected);
-  box-shadow: inset 0 0 0 1.5px var(--cal-selected-line);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.fixed-warning {
-  margin: 10px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-box);
-  background: var(--cal-selected);
-  font-size: 14px;
-  color: var(--color-strong);
-}
-
-/* チェックボックスと説明を1行に */
-.check-field {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0 0 14px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.check-field input {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
-  accent-color: var(--color-income);
 }
 
 /* 入力画面は見出しを出さないので、上に少しすき間をあける */
