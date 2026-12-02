@@ -52,6 +52,15 @@
   --cat-extra: #eeb98f;
   --cat-other: #dfe2ea;
 
+  /* カレンダーの色 */
+  --cal-spend-1: #f3e3cc;         /* 使った日（少し） */
+  --cal-spend-2: #e6c79b;         /* 使った日（ふつう） */
+  --cal-spend-3: #cf9f63;         /* 使った日（たくさん） */
+  --cal-no-spend: #dcefdc;        /* 使わなかった日 */
+  --cal-no-spend-mark: #5f9a72;   /* 使わなかった日の印 */
+  --cal-sunday: #c0675a;          /* 日曜の文字 */
+  --cal-saturday: #5b7fb0;        /* 土曜の文字 */
+
   /* 字体：丸みのあるゴシック体でそろえる */
   --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
 
@@ -1320,4 +1329,183 @@ label {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* =========================================
+   使った日カレンダー
+   ========================================= */
+.calendar-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.calendar-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: var(--radius-box);
+}
+
+.calendar-stat.is-spent {
+  background: var(--cal-spend-1);
+}
+
+.calendar-stat.is-no-spend {
+  background: var(--cal-no-spend);
+}
+
+.calendar-streak {
+  margin: 0 0 8px;
+  color: var(--cal-no-spend-mark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.calendar-grid {
+  margin-top: 8px;
+}
+
+.calendar-row,
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-week {
+  padding: 4px 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-sub);
+}
+
+.calendar-week.is-sunday,
+.calendar-day.is-sunday {
+  color: var(--cal-sunday);
+}
+
+.calendar-week.is-saturday,
+.calendar-day.is-saturday {
+  color: var(--cal-saturday);
+}
+
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 2px 4px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.calendar-cell.is-blank {
+  cursor: default;
+}
+
+.calendar-cell.is-no-spend {
+  background: var(--cal-no-spend);
+}
+
+.calendar-cell.level-1 {
+  background: var(--cal-spend-1);
+}
+
+.calendar-cell.level-2 {
+  background: var(--cal-spend-2);
+}
+
+.calendar-cell.level-3 {
+  background: var(--cal-spend-3);
+}
+
+.calendar-cell.is-future {
+  color: var(--color-placeholder);
+}
+
+.calendar-cell.is-future .calendar-day {
+  color: var(--color-placeholder);
+}
+
+.calendar-cell.is-today .calendar-day {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calendar-cell.is-selected {
+  border-color: var(--color-strong);
+}
+
+.calendar-day {
+  font-weight: 700;
+}
+
+.calendar-amount {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--color-strong);
+  white-space: nowrap;
+}
+
+.calendar-mark {
+  font-size: 12px;
+  color: var(--cal-no-spend-mark);
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-sub);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.legend-chip.is-no-spend {
+  background: var(--cal-no-spend);
+  color: var(--cal-no-spend-mark);
+}
+
+.legend-chip.level-1 {
+  background: var(--cal-spend-1);
+}
+
+.legend-chip.level-2 {
+  background: var(--cal-spend-2);
+}
+
+.legend-chip.level-3 {
+  background: var(--cal-spend-3);
+}
+
+.calendar-detail {
+  margin-top: 6px;
 }

@@ -14,6 +14,12 @@ const APP_CONFIG = {
   // この日数バックアップを書き出していないと、ホームでお知らせする
   backupReminderDays: 30,
 
+  // カレンダー：この金額（円）以上で、色が1段ずつ濃くなる（3段階）
+  calendarLevels: [3000, 10000],
+
+  // カレンダーの週の始まり（0：日曜 ／ 1：月曜）
+  weekStartsOn: 0,
+
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）
   expenseCategories: [
     { id: "food", name: "食費", color: "food" },

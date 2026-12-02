@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const trend = Summary.categoryTrend(TREND_CATEGORY_ID, month, TREND_MONTHS);
     const hasTrend = trend.some((row) => row.amount > 0);
 
-    content.replaceChildren(categoryCard(summary, categoryBox), paymentCard(summary), trendCard(trend, trendBox, hasTrend), variableCard(summary));
+    content.replaceChildren(categoryCard(summary, categoryBox), calendarCard(summary), paymentCard(summary), trendCard(trend, trendBox, hasTrend), variableCard(summary));
 
     // グラフは画面に置いてから描く
     const rows = Summary.byCategory(month);
@@ -96,6 +96,121 @@ document.addEventListener("DOMContentLoaded", () => {
       item("収入", summary.income),
       item("支出", summary.expense),
       item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
+    );
+  }
+
+  /* ---------- 使った日・使わなかった日のカレンダー ---------- */
+  function calendarCard(summary) {
+    const days = Summary.dailyExpense(month);
+    const today = DateUtil.today();
+    const [year, mon] = month.split("-").map(Number);
+    const dayCount = new Date(year, mon, 0).getDate();
+    const dateOf = (d) => `${month}-${String(d).padStart(2, "0")}`;
+
+    // 今日までの日（未来の日は数えない）
+    const pastDays = [];
+    for (let d = 1; d <= dayCount; d++) if (dateOf(d) <= today) pastDays.push(dateOf(d));
+    const spentDays = pastDays.filter((date) => days[date]).length;
+    const noSpendDays = pastDays.length - spentDays;
+
+    // 今日（または月末）から、さかのぼって何日続けて使っていないか
+    let streak = 0;
+    for (let i = pastDays.length - 1; i >= 0 && !days[pastDays[i]]; i--) streak++;
+
+    // 選んだ日（はじめは、今月なら今日）
+    let selected = month === Month.current() ? today : null;
+    const grid = h("div", { class: "calendar-grid", role: "group", "aria-label": `${Month.label(month)}のカレンダー` });
+    const detail = h("div", { class: "calendar-detail" });
+
+    const level = (amount) => 1 + APP_CONFIG.calendarLevels.filter((limit) => amount >= limit).length;
+    const shortYen = (amount) => (amount >= 10000 ? `${(amount / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : amount.toLocaleString("ja-JP"));
+
+    function drawGrid() {
+      const weekNames = ["日", "月", "火", "水", "木", "金", "土"];
+      const start = APP_CONFIG.weekStartsOn;
+      const head = [];
+      for (let i = 0; i < 7; i++) {
+        const w = (start + i) % 7;
+        head.push(h("span", { class: "calendar-week" + (w === 0 ? " is-sunday" : w === 6 ? " is-saturday" : ""), "aria-hidden": "true" }, weekNames[w]));
+      }
+      const blanks = (new Date(year, mon - 1, 1).getDay() - start + 7) % 7;
+      const cells = [];
+      for (let i = 0; i < blanks; i++) cells.push(h("span", { class: "calendar-cell is-blank", "aria-hidden": "true" }));
+      for (let d = 1; d <= dayCount; d++) {
+        const date = dateOf(d);
+        const info = days[date];
+        const isFuture = date > today;
+        const w = new Date(year, mon - 1, d).getDay();
+        let className = "calendar-cell";
+        let label = `${mon}月${d}日`;
+        if (info) {
+          className += ` is-spent level-${level(info.amount)}`;
+          label += ` 支出 ${Money.format(info.amount)}（${info.count}件）`;
+        } else if (!isFuture) {
+          className += " is-no-spend";
+          label += " 使わなかった日";
+        } else {
+          className += " is-future";
+        }
+        if (date === today) className += " is-today";
+        if (date === selected) className += " is-selected";
+        cells.push(
+          h(
+            "button",
+            { type: "button", class: className, "aria-label": label, "aria-pressed": String(date === selected), onclick: () => { selected = date; drawGrid(); drawDetail(); } },
+            h("span", { class: "calendar-day" + (w === 0 ? " is-sunday" : w === 6 ? " is-saturday" : "") }, d),
+            info ? h("span", { class: "calendar-amount" }, shortYen(info.amount)) : !isFuture ? h("span", { class: "calendar-mark", "aria-hidden": "true" }, "○") : null
+          )
+        );
+      }
+      grid.replaceChildren(h("div", { class: "calendar-row is-head" }, head), h("div", { class: "calendar-days" }, cells));
+    }
+
+    function drawDetail() {
+      if (!selected) {
+        detail.replaceChildren(h("p", { class: "note" }, "日にちを押すと、その日の記録が見られます。"));
+        return;
+      }
+      const [, m, d] = selected.split("-").map(Number);
+      const list = Summary.sortNewest(Records.inMonth(month).filter((r) => r.type === "expense" && r.date === selected));
+      const title = h("h3", { class: "card-subtitle" }, `${m}月${d}日の支出`);
+      if (list.length === 0) {
+        detail.replaceChildren(title, h("p", { class: "note is-tight" }, selected > today ? "まだ先の日です。" : "この日はお金を使っていません。"));
+        return;
+      }
+      detail.replaceChildren(
+        title,
+        h("div", { class: "record-list" }, list.map(recordRow)),
+        h("p", { class: "note" }, `${list.length}件・合計 ${Money.format(days[selected].amount)}`)
+      );
+    }
+
+    drawGrid();
+    drawDetail();
+
+    const limits = APP_CONFIG.calendarLevels.map((n) => Money.format(n));
+    return h(
+      "section",
+      { class: "card" },
+      h("h2", { class: "card-title" }, "使った日カレンダー"),
+      pastDays.length === 0
+        ? h("p", { class: "note is-tight" }, "まだ先の月です。")
+        : h(
+            "div",
+            { class: "calendar-stats" },
+            h("div", { class: "calendar-stat is-spent" }, h("span", { class: "balance-label" }, "使った日"), h("span", { class: "balance-value" }, `${spentDays}日`)),
+            h("div", { class: "calendar-stat is-no-spend" }, h("span", { class: "balance-label" }, "使わなかった日"), h("span", { class: "balance-value" }, `${noSpendDays}日`))
+          ),
+      streak >= 2 && month === Month.current() ? h("p", { class: "calendar-streak" }, `今日まで${streak}日続けて、お金を使っていません`) : null,
+      grid,
+      h(
+        "div",
+        { class: "calendar-legend" },
+        h("span", { class: "legend-item" }, h("span", { class: "legend-chip is-no-spend" }, "○"), "使わなかった日"),
+        h("span", { class: "legend-item" }, h("span", { class: "legend-chip level-1" }), h("span", { class: "legend-chip level-2" }), h("span", { class: "legend-chip level-3" }), `使った日（${limits[0]}・${limits[1]}以上で濃く）`)
+      ),
+      detail,
+      h("p", { class: "note" }, "記録した支出で数えます。固定費は日にちがないので入りません。")
     );
   }
 

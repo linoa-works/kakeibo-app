@@ -182,6 +182,20 @@ const Summary = {
     return rows;
   },
 
+  // 日ごとの支出（記録した支出だけ。固定費は日付がないので入れない）
+  // 返す形：{ "2026-12-01": { amount, count }, ... }
+  dailyExpense(ym) {
+    const days = {};
+    Records.inMonth(ym)
+      .filter((r) => r.type === "expense")
+      .forEach((r) => {
+        days[r.date] = days[r.date] || { amount: 0, count: 0 };
+        days[r.date].amount += r.amount;
+        days[r.date].count += 1;
+      });
+    return days;
+  },
+
   // 新しい順（日付が同じなら、あとで入力したものが先）
   sortNewest(records) {
     return [...records].sort((a, b) => (a.date === b.date ? (b.createdAt > a.createdAt ? 1 : -1) : a.date < b.date ? 1 : -1));
