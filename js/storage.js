@@ -9,7 +9,9 @@
                     categoryId, payment: "cash"|"credit"|"emoney"|null, memo, createdAt }
                   （payment は支出のときだけ。収入は null）
    - fixedCosts : 固定費（毎月自動で支出に入る）
-                  { id, name, amount, categoryId, payment, from: "YYYY-MM", until: "YYYY-MM"|null }
+                  { id, name, amount, categoryId, payment, monthly, amounts, from: "YYYY-MM", until: "YYYY-MM"|null }
+                  monthly が true の固定費（光熱費など）は、月ごとの金額を amounts { "YYYY-MM": 金額 } に入れる
+                  （amount は使わない。入れていない月は 0 円として数え、「未入力」と出す）
                   payment は支払い方法（表示だけ。"bank" は口座引き落とし）。版1のころに登録したものは null（未設定）
                   from の月から until の月まで（until が null なら、ずっと）含める
    - savings    : 貯金の記録 { id, amount, date, memo, createdAt }（取り崩しは amount がマイナス）
@@ -99,13 +101,38 @@ const Records = {
    （過去の月の集計が、あとから変わらないようにするため） */
 const FixedCosts = {
   all() {
-    // 支払い方法がない古いデータは「未設定（null）」として扱う
-    return AppStorage.load("fixedCosts", []).map((item) => ({ ...item, payment: item.payment ?? null }));
+    // 支払い方法がない古いデータは「未設定（null）」、毎月の金額がない古いデータは「毎月同じ金額」として扱う
+    return AppStorage.load("fixedCosts", []).map((item) => ({
+      ...item,
+      payment: item.payment ?? null,
+      monthly: Boolean(item.monthly),
+      amounts: item.amounts && typeof item.amounts === "object" ? item.amounts : {},
+    }));
   },
 
-  // 指定した月に含まれる固定費
+  // 指定した月に含まれる固定費（amount は、その月の金額にして返す）
+  // needsAmount：毎月金額が変わる固定費で、その月の金額をまだ入れていない
   activeIn(ym) {
-    return this.all().filter((item) => item.from <= ym && (item.until === null || ym <= item.until));
+    return this.all()
+      .filter((item) => item.from <= ym && (item.until === null || ym <= item.until))
+      .map((item) => {
+        if (!item.monthly) return { ...item, needsAmount: false };
+        const amount = item.amounts[ym];
+        return { ...item, amount: amount ?? 0, needsAmount: amount === undefined || amount === null };
+      });
+  },
+
+  // 毎月金額が変わる固定費の、ym の月の金額を入れる（null で未入力に戻す）
+  setMonthAmount(id, ym, amount) {
+    Snapshots.take("固定費の月の金額を入れる前");
+    const list = this.all();
+    const index = list.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    const amounts = { ...list[index].amounts };
+    if (amount === null) delete amounts[ym];
+    else amounts[ym] = amount;
+    list[index] = { ...list[index], amounts };
+    return AppStorage.save("fixedCosts", list);
   },
 
   add(item, ym) {
@@ -221,7 +248,8 @@ const InputPrefs = {
 const Backup = {
   APP_MARK: "kakeibo-backup",
   // 版1：最初の形 ／ 版2：固定費に支払い方法（payment）がついた ／ 版3：シール（stickers）がついた
-  VERSION: 3,
+  // 版4：固定費に「毎月金額が変わる」（monthly・amounts）がついた
+  VERSION: 4,
   KEYS: ["records", "fixedCosts", "savings", "savingsGoal", "stickers"],
   // データがないときの中身
   EMPTY: { records: [], fixedCosts: [], savings: [], savingsGoal: null, stickers: {} },
@@ -269,6 +297,10 @@ const Backup = {
     if (version < 2) {
       // 版1の固定費には支払い方法がないので「未設定」にする
       fixedCosts = fixedCosts.map((item) => ({ ...item, payment: null }));
+    }
+    if (version < 4) {
+      // 版3までの固定費は、すべて「毎月同じ金額」
+      fixedCosts = fixedCosts.map((item) => ({ ...item, monthly: false, amounts: {} }));
     }
     return {
       records: data.records || [],

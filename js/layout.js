@@ -103,10 +103,10 @@ function recordRow(record) {
   );
 }
 
-// 固定費1件の名前（下に支払い方法を小さく出す）
+// 固定費1件の名前（下に支払い方法を小さく出す。毎月金額が変わるものは、そのことも出す）
 function fixedCostName(item) {
   const category = Categories.find("expense", item.categoryId);
-  const payment = Payments.name(item.payment) || "支払い方法：未設定";
+  const payment = (Payments.name(item.payment) || "支払い方法：未設定") + (item.monthly ? "・毎月入力" : "");
   return h("span", { class: "line-name" }, categoryDot(category), h("span", { class: "line-text" }, h("span", {}, item.name), h("span", { class: "line-sub" }, payment)));
 }
 
@@ -156,7 +156,7 @@ function setupLayout() {
 
   // 上の帯
   const menuButton = h("button", { class: "round-button", type: "button", "aria-label": "メニューを開く", "aria-expanded": "false", "aria-controls": "drawer" }, icon("menu"));
-  const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html" }, APP_CONFIG.appName, h("small", {}, APP_CONFIG.appSubtitle)), h("span", { class: "header-spacer", "aria-hidden": "true" }));
+  const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html", "aria-label": `${APP_CONFIG.appName}（ホームへ）` }, APP_CONFIG.appSubtitle), h("span", { class: "header-spacer", "aria-hidden": "true" }));
   document.body.prepend(header);
 
   // 下のタブ
@@ -281,6 +281,75 @@ function askConfirm({ title, message = "", okLabel = "OK", cancelLabel = "やめ
     document.body.append(box);
     // 消すなどの大事な操作では、まちがって押さないように「やめる」を選んでおく
     (danger && cancelButton ? cancelButton : okButton).focus({ preventScroll: true });
+  });
+}
+
+/**
+ * 金額を入れてもらう画面。入れた金額（数字）を返す。やめたときは null
+ * 使い方：const amount = await askAmount({ title: "12月の光熱費", value: 8600 });
+ */
+function askAmount({ title, message = "", value = null, okLabel = "保存する" }) {
+  return new Promise((resolve) => {
+    const before = document.activeElement;
+    const titleId = "dialog-title-" + Date.now();
+    const input = h("input", {
+      class: "boxed-input dialog-input",
+      type: "text",
+      inputmode: "numeric",
+      autocomplete: "off",
+      placeholder: "例：8,600",
+      value: value ? value.toLocaleString("ja-JP") : "",
+      "aria-label": "金額（円）",
+    });
+    const error = h("p", { class: "field-error", hidden: true });
+    const okButton = h("button", { type: "submit", class: "dialog-button is-ok" }, okLabel);
+    const cancelButton = h("button", { type: "button", class: "dialog-button is-cancel" }, "やめる");
+    const form = h(
+      "form",
+      { class: "dialog-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, novalidate: true },
+      h("h2", { class: "dialog-title", id: titleId }, title),
+      message ? h("p", { class: "dialog-message" }, message) : null,
+      h("div", { class: "dialog-amount" }, h("span", { class: "amount-yen", "aria-hidden": "true" }, "¥"), input),
+      error,
+      h("div", { class: "dialog-buttons" }, cancelButton, okButton)
+    );
+    const box = h("div", { class: "dialog" }, h("div", { class: "dialog-backdrop" }), form);
+    const finish = (result) => {
+      document.removeEventListener("keydown", onKey, true);
+      box.remove();
+      before?.focus?.({ preventScroll: true });
+      resolve(result);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        finish(null);
+      }
+    };
+    input.addEventListener("input", () => {
+      const parsed = Money.parse(input.value);
+      input.value = parsed === null ? "" : Math.min(parsed, APP_CONFIG.maxAmount * 10).toLocaleString("ja-JP");
+      error.hidden = true;
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const amount = Money.parse(input.value);
+      let message = "";
+      if (amount === null || amount === 0) message = "金額を入力してください（1円以上）。";
+      else if (amount > APP_CONFIG.maxAmount) message = `金額は${APP_CONFIG.maxAmount.toLocaleString("ja-JP")}円までで入力してください。`;
+      if (message) {
+        error.textContent = message;
+        error.hidden = false;
+        input.focus();
+        return;
+      }
+      finish(amount);
+    });
+    cancelButton.addEventListener("click", () => finish(null));
+    box.querySelector(".dialog-backdrop").addEventListener("click", () => finish(null));
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(box);
+    input.focus();
   });
 }
 

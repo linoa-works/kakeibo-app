@@ -48,12 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
               return h(
                 "li",
                 { class: "fixed-row" },
-                h(
-                  "div",
-                  { class: "line-row" },
-                  fixedCostName(item),
-                  h("span", { class: "line-value" }, Money.format(item.amount))
-                ),
+                h("div", { class: "line-row" }, fixedCostName(item), monthAmount(item)),
                 h(
                   "div",
                   { class: "fixed-meta" },
@@ -70,6 +65,21 @@ document.addEventListener("DOMContentLoaded", () => {
           ),
       list.length > 0 ? h("div", { class: "line-row is-total" }, h("span", {}, "固定費合計"), h("span", { class: "line-value" }, Money.format(total))) : null
     );
+  }
+
+  // 金額。毎月金額が変わるものは、押すとこの月の金額を入れられる
+  function monthAmount(item) {
+    if (!item.monthly) return h("span", { class: "line-value" }, Money.format(item.amount));
+    const enter = async () => {
+      const amount = await askAmount({ title: `${Month.label(month)}の${item.name}`, message: "この月の金額を入れてください。", value: item.needsAmount ? null : item.amount });
+      if (amount === null) return;
+      if (!FixedCosts.setMonthAmount(item.id, month, amount)) return notify("保存できませんでした");
+      toast(`${item.name}：${Money.format(amount)} を入れました`);
+      render();
+    };
+    return item.needsAmount
+      ? h("button", { type: "button", class: "amount-button is-empty", onclick: enter }, "金額を入れる")
+      : h("button", { type: "button", class: "amount-button", onclick: enter, "aria-label": `${item.name} ${Money.format(item.amount)}（押すと金額を変えられます）` }, Money.format(item.amount));
   }
 
   function startEdit(id) {
@@ -96,14 +106,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- 追加・変更のフォーム ---------- */
   function formCard(editing) {
-    const nameInput = h("input", { class: "boxed-input", id: "fixed-name", type: "text", maxlength: "30", autocomplete: "off", placeholder: "例：家賃、YouTube Premium", value: editing ? editing.name : "", "aria-describedby": "fixed-name-error" });
-    const amountInput = h("input", { class: "boxed-input", id: "fixed-amount", type: "text", inputmode: "numeric", autocomplete: "off", placeholder: "例：69,344", value: editing ? editing.amount.toLocaleString("ja-JP") : "", "aria-describedby": "fixed-amount-error" });
+    const nameInput = h("input", { class: "boxed-input", id: "fixed-name", type: "text", maxlength: "30", autocomplete: "off", placeholder: "例：家賃、電気代", value: editing ? editing.name : "", "aria-describedby": "fixed-name-error" });
+    // 毎月金額が変わる固定費で、この月の金額がまだないときは、金額の欄を空にしておく
+    const startAmount = editing && !(editing.monthly && editing.needsAmount) ? editing.amount.toLocaleString("ja-JP") : "";
+    const amountInput = h("input", { class: "boxed-input", id: "fixed-amount", type: "text", inputmode: "numeric", autocomplete: "off", placeholder: "例：69,344", value: startAmount, "aria-describedby": "fixed-amount-error" });
     const categorySelect = h(
       "select",
       { class: "boxed-input", id: "fixed-category" },
       // 固定費で選べるカテゴリ（立て替えなどの変動費だけのものは出さない。変更中の固定費のカテゴリは残す）
-      Categories.choices("expense", "fixed", editing ? editing.categoryId : null).map((category) => h("option", { value: category.id, selected: editing ? editing.categoryId === category.id : category.id === "otherExpense" }, category.name))
+      Categories.choices("expense", "fixed", editing ? editing.categoryId : null).map((category, index) => h("option", { value: category.id, selected: editing ? editing.categoryId === category.id : index === 0 }, category.name))
     );
+    // 毎月金額が変わるか（光熱費・水道代は、最初から入れておく）
+    const monthlyBox = h("input", { type: "checkbox", id: "fixed-monthly", checked: editing ? editing.monthly : Categories.isMonthly(categorySelect.value) });
+    const amountLabel = h("label", { class: "field-label", for: "fixed-amount" });
+    const updateAmountLabel = () => {
+      amountLabel.textContent = monthlyBox.checked ? `${Month.label(month)}の金額（あとから入れてもOK）` : "金額（円）";
+      amountInput.placeholder = monthlyBox.checked ? "例：8,600" : "例：69,344";
+    };
+    updateAmountLabel();
+    monthlyBox.addEventListener("change", updateAmountLabel);
+    categorySelect.addEventListener("change", () => {
+      monthlyBox.checked = Categories.isMonthly(categorySelect.value);
+      updateAmountLabel();
+    });
     // 支払い方法（前の版で登録して未設定のものは「選んでください」から始める）
     const currentPayment = editing ? editing.payment : APP_CONFIG.defaultFixedPayment;
     const paymentSelect = h(
@@ -127,8 +152,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const amount = Money.parse(amountInput.value);
       nameError.hidden = name !== "";
       nameError.textContent = "名前を入力してください。";
+      const monthly = monthlyBox.checked;
       let amountMessage = "";
-      if (amount === null || amount === 0) amountMessage = "金額を入力してください（1円以上）。";
+      if (monthly && amount === null) amountMessage = ""; // 毎月入力のものは、あとから入れてもよい
+      else if (amount === null || amount === 0) amountMessage = "金額を入力してください（1円以上）。";
       else if (amount > APP_CONFIG.maxAmount) amountMessage = `金額は${APP_CONFIG.maxAmount.toLocaleString("ja-JP")}円までで入力してください。`;
       amountError.textContent = amountMessage;
       amountError.hidden = amountMessage === "";
@@ -137,8 +164,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (amountMessage) return amountInput.focus();
       if (paymentSelect.value === "") return paymentSelect.focus();
 
-      const values = { name, amount, categoryId: categorySelect.value, payment: paymentSelect.value };
-      const ok = editing ? FixedCosts.change(editing.id, month, values) : FixedCosts.add(values, month);
+      const values = { name, categoryId: categorySelect.value, payment: paymentSelect.value, monthly };
+      let ok = true;
+      if (editing) {
+        const base = FixedCosts.all().find((item) => item.id === editing.id);
+        // 毎月入力のものは、この月の金額だけを入れる（ほかの月の金額は変えない）
+        if (monthly && amount !== null) ok = FixedCosts.setMonthAmount(base.id, month, amount);
+        if (!monthly) values.amount = amount;
+        const changed =
+          name !== base.name || values.categoryId !== base.categoryId || values.payment !== base.payment || monthly !== base.monthly || (!monthly && amount !== base.amount);
+        if (ok && changed) ok = FixedCosts.change(base.id, month, values);
+      } else {
+        ok = FixedCosts.add({ ...values, amount: monthly ? 0 : amount, amounts: monthly && amount !== null ? { [month]: amount } : {} }, month);
+      }
       if (!ok) {
         notify("保存できませんでした");
         return;
@@ -154,8 +192,9 @@ document.addEventListener("DOMContentLoaded", () => {
       h("h2", { class: "card-title" }, editing ? `「${editing.name}」を変更` : "固定費を追加"),
       editing && editing.from !== month ? h("p", { class: "note" }, `${Month.label(month)}分から新しい内容になります。${Month.label(Month.prev(month))}までは前の内容のままです。`) : null,
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-name" }, "名前"), nameInput, nameError),
-      h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-amount" }, "金額（円）"), amountInput, amountError),
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-category" }, "カテゴリ"), categorySelect),
+      h("label", { class: "check-field", for: "fixed-monthly" }, monthlyBox, h("span", {}, "毎月金額が変わる（光熱費・水道代など）。月ごとに金額を入れます")),
+      h("div", { class: "form-field" }, amountLabel, amountInput, amountError),
       h("div", { class: "form-field" }, h("label", { class: "field-label", for: "fixed-payment" }, "支払い方法"), paymentSelect, paymentError),
       h("button", { class: "primary-button is-compact", type: "submit" }, editing ? "変更を保存する" : "追加する"),
       editing

@@ -64,9 +64,10 @@ document.addEventListener("DOMContentLoaded", () => {
         "section",
         { class: "card" },
         head,
-        h("p", { class: "note" }, "家賃やサブスクなど、毎月同じ金額の支出を登録すると、入力しなくても毎月の支出に自動で入ります。")
+        h("p", { class: "note" }, "家賃や定期代など、毎月の支出を登録すると、入力しなくても毎月の支出に自動で入ります。光熱費・水道代のように金額が変わるものは、月ごとに金額を入れられます。")
       );
     }
+    const missing = summary.fixedList.filter((item) => item.needsAmount);
     return h(
       "section",
       { class: "card" },
@@ -74,11 +75,30 @@ document.addEventListener("DOMContentLoaded", () => {
       h(
         "ul",
         { class: "plain-list" },
-        summary.fixedList.map((item) => h("li", { class: "line-row" }, fixedCostName(item), h("span", { class: "line-value" }, Money.format(item.amount))))
+        summary.fixedList.map((item) => h("li", { class: "line-row" }, fixedCostName(item), fixedAmount(item, ym)))
       ),
       h("div", { class: "line-row is-total" }, h("span", {}, "固定費合計"), h("span", { class: "line-value" }, Money.format(summary.fixedTotal))),
+      missing.length > 0 ? h("p", { class: "fixed-warning" }, `${missing.map((item) => item.name).join("・")}の${Month.label(ym)}の金額が、まだ入っていません。入れるまでは0円で数えています。`) : null,
       h("p", { class: "note" }, "毎月、入力しなくても支出と残高に自動で含まれます。通常の記録とは別なので、二重に数えることはありません。")
     );
+  }
+
+  // 固定費の金額。毎月金額が変わるものは、押すとその月の金額を入れられる
+  function fixedAmount(item, ym) {
+    if (!item.monthly) return h("span", { class: "line-value" }, Money.format(item.amount));
+    const enter = async () => {
+      const amount = await askAmount({ title: `${Month.label(ym)}の${item.name}`, message: "この月の金額を入れてください。", value: item.needsAmount ? null : item.amount });
+      if (amount === null) return;
+      if (!FixedCosts.setMonthAmount(item.id, ym, amount)) {
+        notify("保存できませんでした");
+        return;
+      }
+      toast(`${item.name}：${Money.format(amount)} を入れました`);
+      render(ym);
+    };
+    return item.needsAmount
+      ? h("button", { type: "button", class: "amount-button is-empty", onclick: enter }, "金額を入れる")
+      : h("button", { type: "button", class: "amount-button", onclick: enter, "aria-label": `${item.name} ${Money.format(item.amount)}（押すと金額を変えられます）` }, Money.format(item.amount));
   }
 
   /* ---------- 支払い方法別の支出 ---------- */

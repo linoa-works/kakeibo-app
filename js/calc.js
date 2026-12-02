@@ -109,7 +109,17 @@ const Categories = {
    */
   choices(type, where, keepId = null) {
     if (type === "income") return APP_CONFIG.incomeCategories;
-    return APP_CONFIG.expenseCategories.filter((category) => !category.use || category.use === where || category.id === keepId);
+    const list = APP_CONFIG.expenseCategories.filter((category) => !category.use || category.use === "both" || category.use === where || category.id === keepId);
+    if (where !== "fixed") return list;
+    // 固定費は、決めた順番にならべる（順番にないものは最後）
+    const order = APP_CONFIG.fixedCategoryOrder;
+    const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
+    return [...list].sort((a, b) => rank(a.id) - rank(b.id));
+  },
+
+  // 固定費にしたとき、最初から「毎月金額が変わる」にするカテゴリか
+  isMonthly(id) {
+    return Boolean(APP_CONFIG.expenseCategories.find((category) => category.id === id)?.monthly);
   },
 
   // 見つからないとき（設定から消したなど）は「その他」として扱う

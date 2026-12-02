@@ -50,8 +50,8 @@
   --cat-bonus: #f3dc8e;
   --cat-side: #c4def0;
   --cat-extra: #f7d3b5;
-  --cat-invest: #dccba8;
-  --cat-entertainment: #a6d8e6;
+  --cat-water: #9cc8ec;
+  --cat-entertainment: #e8bde3;
   --cat-other: #e6e8ee;
 
   /* カレンダーの色 */
@@ -1761,21 +1761,12 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 上の帯：アプリ名の下に小さな英字 */
+/* 上の帯：アプリ名は英字の「money diary」だけを、うすい色で */
 .header-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.2;
-  font-size: 17px;
-  letter-spacing: 0.16em;
-}
-
-.header-title small {
-  margin-top: 2px;
-  font-size: 10.5px;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
   color: var(--color-header-sub);
 }
 
@@ -2354,4 +2345,83 @@ body.is-sheet-open {
 /* 修正中は、保存ボタンもピンクのふちで目立たせる */
 body.is-editing #submit-button {
   box-shadow: inset 0 0 0 2px var(--cal-selected-line), var(--shadow-button);
+}
+
+/* 金額を入れる画面 */
+.dialog-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dialog-amount .amount-yen {
+  font-size: 22px;
+}
+
+.dialog-input {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* 固定費：毎月入力のものの金額ボタン */
+.amount-button {
+  flex-shrink: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--color-strong);
+  font-weight: 700;
+  font-size: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.amount-button.is-empty {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--cal-selected);
+  box-shadow: inset 0 0 0 1.5px var(--cal-selected-line);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.fixed-warning {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-box);
+  background: var(--cal-selected);
+  font-size: 14px;
+  color: var(--color-strong);
+}
+
+/* チェックボックスと説明を1行に */
+.check-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.check-field input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--color-income);
+}
+
+/* 入力画面は見出しを出さないので、上に少しすき間をあける */
+body[data-page="input"] .main {
+  padding-top: 14px;
+}
+
+body[data-page="input"] .edit-banner {
+  margin-top: 0;
 }
