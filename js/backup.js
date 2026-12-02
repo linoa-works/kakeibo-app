@@ -96,6 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
     preview.hidden = true;
     fileInput.value = "";
     renderCurrent();
+    renderSnapshots();
     toast("バックアップを読み込みました");
   });
 
@@ -105,5 +106,54 @@ document.addEventListener("DOMContentLoaded", () => {
     fileInput.value = "";
   });
 
+  /* ---------- 自動の控え ---------- */
+  function renderSnapshots() {
+    const list = [...Snapshots.all()].reverse();
+    const box = document.getElementById("snapshot-list");
+    if (list.length === 0) {
+      box.replaceChildren(h("li", { class: "note is-tight" }, "まだ控えはありません。"));
+      return;
+    }
+    box.replaceChildren(
+      ...list.map((item) =>
+        h(
+          "li",
+          { class: "snapshot-row" },
+          h(
+            "div",
+            { class: "line-text" },
+            h("span", { class: "snapshot-time" }, formatDateTime(item.takenAt)),
+            h("span", { class: "line-sub" }, item.reason),
+            h("span", { class: "line-sub" }, `記録${item.data.records.length}・固定費${item.data.fixedCosts.length}・貯金${item.data.savings.length}件`)
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "chip-button is-small",
+              onclick: async () => {
+                const ok = await askConfirm({
+                  title: "この時点のデータに戻しますか？",
+                  message: `${formatDateTime(item.takenAt)}（${item.reason}）\n今のデータは、戻す前に控えに取っておくので、あとからまた戻せます。`,
+                  okLabel: "戻す",
+                });
+                if (!ok) return;
+                if (!Snapshots.restore(item.id)) {
+                  notify("戻せませんでした");
+                  return;
+                }
+                renderCurrent();
+                renderSnapshots();
+                toast("控えの時点のデータに戻しました");
+              },
+            },
+            "この時点に戻す"
+          )
+        )
+      )
+    );
+  }
+
   renderCurrent();
+  renderSnapshots();
 });

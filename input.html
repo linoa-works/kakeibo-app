@@ -14,6 +14,14 @@
   <main class="main">
     <h1 class="page-title" id="page-title">かんたん入力</h1>
 
+    <!-- 修正のときだけ出す：新しい記録ではないことを、はっきり見せる -->
+    <div class="edit-banner" id="edit-banner" hidden>
+      <p class="edit-banner-title">今ある記録を修正しています</p>
+      <p class="edit-banner-text" id="edit-original"></p>
+      <p class="edit-banner-text">保存すると、この記録が書きかわります（新しくは増えません）。</p>
+      <a class="edit-banner-link" href="input.html">新しく記録したいときは、こちら ›</a>
+    </div>
+
     <form class="stack" id="record-form" novalidate>
       <!-- 支出・収入の切り替え -->
       <div class="segmented" role="radiogroup" aria-label="支出か収入か">

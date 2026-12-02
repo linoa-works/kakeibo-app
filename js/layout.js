@@ -151,6 +151,9 @@ const MENU_EXTRA = [
 function setupLayout() {
   const page = document.body.dataset.page;
 
+  // 更新のあと・その日はじめて開いたときは、自動の控えを取る
+  if (AppStorage.isAvailable()) Snapshots.onOpen();
+
   // 上の帯
   const menuButton = h("button", { class: "round-button", type: "button", "aria-label": "メニューを開く", "aria-expanded": "false", "aria-controls": "drawer" }, icon("menu"));
   const header = h("header", { class: "header" }, menuButton, h("a", { class: "header-title", href: "index.html" }, APP_CONFIG.appName, h("small", {}, APP_CONFIG.appSubtitle)), h("span", { class: "header-spacer", "aria-hidden": "true" }));

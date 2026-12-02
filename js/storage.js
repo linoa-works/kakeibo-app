@@ -17,6 +17,8 @@
    - stickers   : ノーマネーデーに自分で選んだシール { "YYYY-MM-DD": シールのid }
                   （選んでいない日は「おまかせ」で、ここには入らない）
    - inputPrefs : 入力画面で前回選んだもの（カテゴリ・支払い方法）
+   - snapshots  : 自動で取っておく控え（下の Snapshots を見る。バックアップのファイルには入れない）
+   - appVersion : 前に開いたときのアプリの版（更新に気づくため）
    ========================================= */
 
 const AppStorage = {
@@ -81,11 +83,13 @@ const Records = {
   },
 
   update(id, changes) {
+    Snapshots.take("記録を修正する前");
     const list = this.all().map((record) => (record.id === id ? { ...record, ...changes } : record));
     return AppStorage.save("records", list);
   },
 
   remove(id) {
+    Snapshots.take("記録を削除する前");
     return AppStorage.save("records", this.all().filter((record) => record.id !== id));
   },
 };
@@ -112,6 +116,7 @@ const FixedCosts = {
 
   // ym の月から内容を変える
   change(id, ym, changes) {
+    Snapshots.take("固定費を変更する前");
     const list = this.all();
     const index = list.findIndex((item) => item.id === id);
     if (index < 0) return false;
@@ -129,6 +134,7 @@ const FixedCosts = {
 
   // ym の月から含めないようにする
   stop(id, ym) {
+    Snapshots.take("固定費をやめる前");
     const list = this.all();
     const index = list.findIndex((item) => item.id === id);
     if (index < 0) return false;
@@ -162,6 +168,7 @@ const Savings = {
   },
 
   remove(id) {
+    Snapshots.take("貯金の記録を削除する前");
     return AppStorage.save("savings", this.all().filter((item) => item.id !== id));
   },
 
@@ -171,6 +178,7 @@ const Savings = {
 
   // 目標を決める（null で未設定にもどす）
   setGoal(amount) {
+    Snapshots.take("貯金目標を変える前");
     return AppStorage.save("savingsGoal", amount);
   },
 };
@@ -274,6 +282,7 @@ const Backup = {
 
   // 今のデータを、バックアップの中身で置き換える
   restore(backup) {
+    Snapshots.take("バックアップを読み込む前");
     return this.KEYS.every((key) => AppStorage.save(key, backup.data[key]));
   },
 
@@ -285,3 +294,75 @@ const Backup = {
     AppStorage.save("lastBackupAt", isoString);
   },
 };
+
+/* ---------- 自動の控え ----------
+   データを失わないように、この端末の中に控えを自動で取っておく。
+   ・アプリを更新したあと、初めて開いたとき（"update"）
+   ・毎日、初めて開いたとき（"daily"）
+   ・記録の修正や削除など、データを書きかえる前（"change"）
+   それぞれ決まった数までとっておき、古いものから消す。
+   「バックアップ」画面から、好きな時点に戻せる。 */
+const Snapshots = {
+  KEY: "snapshots",
+  // 種類ごとに、とっておく数
+  LIMITS: { update: 3, daily: 7, change: 10, undo: 2 },
+
+  all() {
+    const list = AppStorage.load(this.KEY, []);
+    return Array.isArray(list) ? list : [];
+  },
+
+  // 控えを取る。前の控えと中身が同じなら取らない
+  take(reason, kind = "change") {
+    const data = Backup.create().data;
+    const text = JSON.stringify(data);
+    const list = this.all();
+    const sameKind = list.filter((item) => item.kind === kind);
+    if (sameKind.length > 0 && JSON.stringify(sameKind[sameKind.length - 1].data) === text) return true;
+    // データが何もないときは取らない
+    if (data.records.length === 0 && data.fixedCosts.length === 0 && data.savings.length === 0) return true;
+    list.push({ id: newId(), kind, reason, takenAt: new Date().toISOString(), data });
+    return this.saveTrimmed(list);
+  },
+
+  // 種類ごとの数を守って保存する。いっぱいで保存できないときは、古いものから消して、もう一度
+  saveTrimmed(list) {
+    let kept = list;
+    Object.entries(this.LIMITS).forEach(([kind, limit]) => {
+      const ofKind = kept.filter((item) => item.kind === kind);
+      const drop = new Set(ofKind.slice(0, Math.max(0, ofKind.length - limit)).map((item) => item.id));
+      kept = kept.filter((item) => !drop.has(item.id));
+    });
+    while (kept.length > 0) {
+      if (AppStorage.save(this.KEY, kept)) return true;
+      kept = kept.slice(1);
+    }
+    return false;
+  },
+
+  // 開いたときに呼ぶ：更新のあと・その日はじめて、なら控えを取る
+  onOpen() {
+    const version = AppStorage.load("appVersion", null);
+    if (version !== APP_CONFIG.version) {
+      if (version !== null) this.take(`アプリの更新（${APP_CONFIG.version}）のとき`, "update");
+      AppStorage.save("appVersion", APP_CONFIG.version);
+    }
+    const today = DateUtil.today();
+    const hasToday = this.all().some((item) => item.kind === "daily" && toLocalDate(item.takenAt) === today);
+    if (!hasToday) this.take("毎日の自動の控え", "daily");
+  },
+
+  // ある控えの時点に戻す（戻す前の今のデータも、控えに取っておく）
+  restore(id) {
+    const snapshot = this.all().find((item) => item.id === id);
+    if (!snapshot) return false;
+    this.take("控えから戻す前", "undo");
+    return Backup.KEYS.every((key) => AppStorage.save(key, snapshot.data[key] ?? Backup.EMPTY[key]));
+  },
+};
+
+// "2026-12-02T01:23:45Z" → その端末の日付 "2026-12-02"
+function toLocalDate(iso) {
+  const date = new Date(iso);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}

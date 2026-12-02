@@ -31,7 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (editing) {
     document.getElementById("page-title").textContent = "記録を修正";
     document.title = "記録を修正｜家計簿";
-    document.getElementById("submit-button").textContent = "修正を保存する";
+    document.getElementById("submit-button").textContent = "上書きして保存する";
+    document.body.classList.add("is-editing");
+    const original = Categories.find(editing.type, editing.categoryId);
+    document.getElementById("edit-original").textContent =
+      `修正前：${DateUtil.full(editing.date)}　${original.name}　${Money.signed(editing.amount, editing.type)}` + (editing.memo ? `　${editing.memo}` : "");
+    document.getElementById("edit-banner").hidden = false;
     document.getElementById("delete-button").hidden = false;
     document.getElementById("cancel-link").hidden = false;
     document.getElementById("cancel-link").href = `index.html?month=${editing.date.slice(0, 7)}`;
