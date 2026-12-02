@@ -218,7 +218,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const chosen = Stickers.chosen(selected);
     const choose = (id) => {
       if (!Stickers.choose(selected, id)) {
-        alert("保存できませんでした。");
+        notify("保存できませんでした");
         return;
       }
       toast(id ? `「${StickerArt.name(id)}」のシールを貼りました` : "おまかせのシールに戻しました");

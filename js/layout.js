@@ -233,6 +233,59 @@ function monthFromParam() {
   return Month.isValid(ym) ? ym : Month.current();
 }
 
+/* ---------- 確認の画面・お知らせの画面 ----------
+   ブラウザの confirm() や alert() は、開く場所（お試し版・一部のスマホ）によって
+   出ないことがあるので、アプリの中で自分で出す。 */
+
+/**
+ * 「よろしいですか？」の画面を出す。押した結果を true / false で返す
+ * 使い方：if (!(await askConfirm({ title, message, okLabel, danger: true }))) return;
+ */
+function askConfirm({ title, message = "", okLabel = "OK", cancelLabel = "やめる", danger = false, alertOnly = false }) {
+  return new Promise((resolve) => {
+    const before = document.activeElement;
+    const cancelButton = alertOnly ? null : h("button", { type: "button", class: "dialog-button is-cancel" }, cancelLabel);
+    const okButton = h("button", { type: "button", class: "dialog-button" + (danger ? " is-danger" : " is-ok") }, okLabel);
+    const titleId = "dialog-title-" + Date.now();
+    const box = h(
+      "div",
+      { class: "dialog" },
+      h("div", { class: "dialog-backdrop" }),
+      h(
+        "div",
+        { class: "dialog-panel", role: "alertdialog", "aria-modal": "true", "aria-labelledby": titleId },
+        h("h2", { class: "dialog-title", id: titleId }, title),
+        message ? h("p", { class: "dialog-message" }, message) : null,
+        h("div", { class: "dialog-buttons" }, cancelButton, okButton)
+      )
+    );
+    const finish = (result) => {
+      document.removeEventListener("keydown", onKey, true);
+      box.remove();
+      before?.focus?.({ preventScroll: true });
+      resolve(result);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        finish(false);
+      }
+    };
+    okButton.addEventListener("click", () => finish(true));
+    cancelButton?.addEventListener("click", () => finish(false));
+    box.querySelector(".dialog-backdrop").addEventListener("click", () => finish(alertOnly));
+    document.addEventListener("keydown", onKey, true);
+    document.body.append(box);
+    // 消すなどの大事な操作では、まちがって押さないように「やめる」を選んでおく
+    (danger && cancelButton ? cancelButton : okButton).focus({ preventScroll: true });
+  });
+}
+
+// お知らせだけの画面（OK だけ）
+function notify(title, message = "") {
+  return askConfirm({ title, message, okLabel: "OK", alertOnly: true });
+}
+
 /* ---------- 動き ---------- */
 // 動きを減らす設定になっているか
 function prefersReducedMotion() {

@@ -78,14 +78,15 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("fixed-name").focus();
   }
 
-  function stop(item) {
+  async function stop(item) {
     const message =
       item.from === month
-        ? `「${item.name}」を削除します（${Month.label(month)}から始まった固定費のため）。よろしいですか？`
-        : `「${item.name}」を${Month.label(month)}分から含めないようにします。${Month.label(Month.prev(month))}までの集計はそのままです。よろしいですか？`;
-    if (!confirm(message)) return;
+        ? `${Month.label(month)}から始まった固定費なので、削除します。`
+        : `${Month.label(month)}分から含めないようにします。${Month.label(Month.prev(month))}までの集計はそのままです。`;
+    const ok = await askConfirm({ title: `「${item.name}」をやめますか？`, message, okLabel: "やめる", cancelLabel: "そのままにする", danger: true });
+    if (!ok) return;
     if (!FixedCosts.stop(item.id, month)) {
-      alert("保存できませんでした。");
+      notify("保存できませんでした");
       return;
     }
     editingId = null;
@@ -138,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const values = { name, amount, categoryId: categorySelect.value, payment: paymentSelect.value };
       const ok = editing ? FixedCosts.change(editing.id, month, values) : FixedCosts.add(values, month);
       if (!ok) {
-        alert("保存できませんでした。");
+        notify("保存できませんでした");
         return;
       }
       toast(editing ? `「${name}」を${Month.label(month)}分から変更しました` : `「${name}」を追加しました`);

@@ -79,11 +79,17 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.readAsText(file);
   });
 
-  document.getElementById("import-button").addEventListener("click", () => {
+  document.getElementById("import-button").addEventListener("click", async () => {
     if (!pending) return;
-    if (!confirm("今のデータはすべて消えて、このバックアップの中身に置き換わります。よろしいですか？")) return;
+    const ok = await askConfirm({
+      title: "データを置き換えますか？",
+      message: "今のデータはすべて消えて、このバックアップの中身に置き換わります。元に戻せません。",
+      okLabel: "置き換える",
+      danger: true,
+    });
+    if (!ok || !pending) return;
     if (!Backup.restore(pending)) {
-      alert("読み込めませんでした。ブラウザの保存できる量がいっぱいの可能性があります。");
+      notify("読み込めませんでした", "ブラウザの保存できる量がいっぱいの可能性があります。");
       return;
     }
     pending = null;

@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const ok = editing ? Records.update(editing.id, record) : Records.add(record);
     if (!ok) {
-      alert("保存できませんでした。ブラウザの保存できる量がいっぱいか、保存が許可されていない可能性があります。");
+      notify("保存できませんでした", "ブラウザの保存できる量がいっぱいか、保存が許可されていない可能性があります。");
       return;
     }
 
@@ -183,12 +183,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ---------- 削除する ---------- */
-  document.getElementById("delete-button").addEventListener("click", () => {
+  document.getElementById("delete-button").addEventListener("click", async () => {
     const category = Categories.find(editing.type, editing.categoryId);
-    const message = `${DateUtil.full(editing.date)}　${category.name}　${Money.signed(editing.amount, editing.type)}\nこの記録を削除します。元に戻せません。よろしいですか？`;
-    if (!confirm(message)) return;
+    const ok = await askConfirm({
+      title: "この記録を削除しますか？",
+      message: `${DateUtil.full(editing.date)}　${category.name}　${Money.signed(editing.amount, editing.type)}\n削除すると、元に戻せません。`,
+      okLabel: "削除する",
+      danger: true,
+    });
+    if (!ok) return;
     if (!Records.remove(editing.id)) {
-      alert("削除できませんでした。");
+      notify("削除できませんでした", "もう一度ためしてください。");
       return;
     }
     location.href = `index.html?month=${editing.date.slice(0, 7)}`;

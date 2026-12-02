@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const signed = mode === "add" ? amount : -amount;
       if (!Savings.add({ amount: signed, date: dateInput.value, memo: memoInput.value.trim() })) {
-        alert("保存できませんでした。");
+        notify("保存できませんでした");
         return;
       }
       formDate = dateInput.value;
@@ -201,9 +201,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     class: "chip-button is-danger is-small",
                     type: "button",
                     "aria-label": `${DateUtil.full(item.date)}の${Money.format(Math.abs(item.amount))}を削除`,
-                    onclick: () => {
-                      if (!confirm(`${DateUtil.full(item.date)}　${Money.format(item.amount)}\nこの貯金の記録を削除します。元に戻せません。よろしいですか？`)) return;
-                      if (!Savings.remove(item.id)) return alert("削除できませんでした。");
+                    onclick: async () => {
+                      const ok = await askConfirm({
+                        title: "この貯金の記録を削除しますか？",
+                        message: `${DateUtil.full(item.date)}　${Money.format(item.amount)}\n削除すると、元に戻せません。`,
+                        okLabel: "削除する",
+                        danger: true,
+                      });
+                      if (!ok) return;
+                      if (!Savings.remove(item.id)) return notify("削除できませんでした");
                       toast("削除しました");
                       render();
                     },
@@ -231,7 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const message = amountProblem(amount);
       showMessage(error, message);
       if (message) return input.focus();
-      if (!Savings.setGoal(amount)) return alert("保存できませんでした。");
+      if (!Savings.setGoal(amount)) return notify("保存できませんでした");
       toast(`目標を ${Money.format(amount)} にしました`);
       render();
     };
@@ -249,8 +255,8 @@ document.addEventListener("DOMContentLoaded", () => {
             {
               class: "text-button",
               type: "button",
-              onclick: () => {
-                if (!confirm("貯金目標を消して、未設定に戻します。よろしいですか？")) return;
+              onclick: async () => {
+                if (!(await askConfirm({ title: "貯金目標を消しますか？", message: "目標は未設定に戻ります。貯金の記録は消えません。", okLabel: "消す", danger: true }))) return;
                 Savings.setGoal(null);
                 toast("目標を消しました");
                 render();
