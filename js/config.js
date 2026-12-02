@@ -67,7 +67,7 @@ const APP_CONFIG = {
   ],
 
   // 固定費のカテゴリを出す順番
-  fixedCategoryOrder: ["rent", "commute", "subscription", "utility", "water"],
+  fixedCategoryOrder: ["rent", "commute", "utility", "water", "subscription"],
 
   // 収入のカテゴリ
   incomeCategories: [
