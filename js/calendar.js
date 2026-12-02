@@ -127,8 +127,8 @@ document.addEventListener("DOMContentLoaded", () => {
       let inside = null;
       if (info) {
         label += `、支出 ${Money.format(info.amount)}`;
-        // 金額は全部の数字で出す。入りきらないときは、カンマのところで折り返す
-        const parts = info.amount.toLocaleString("ja-JP").split(",");
+        // 金額は「¥」をつけて全部の数字で出す。入りきらないときは、カンマのところで折り返す
+        const parts = ("¥" + info.amount.toLocaleString("ja-JP")).split(",");
         inside = h("span", { class: "cal-amount" }, parts.map((part, i) => (i < parts.length - 1 ? [part + ",", h("wbr")] : part)).flat());
       } else if (!isFuture) {
         const id = StickerArt.forDate(date);

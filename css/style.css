@@ -1454,9 +1454,9 @@ label {
   opacity: 0.45;
 }
 
-/* 今日：マス全体の背景に、うすく色をつける */
+/* 今日：マス全体の背景に、うすく色をつける（角は丸めず、線の枠にぴったり合わせる） */
 .cal-cell.is-today {
-  border-radius: 14px;
+  border-radius: 0;
   background: var(--cal-today);
 }
 
@@ -1937,7 +1937,7 @@ button:active,
 }
 
 .cal-cell.is-selected {
-  border-radius: 14px;
+  border-radius: 0;
 }
 
 /* 下のタブが浮いたので、短いお知らせを少し上に出す */
