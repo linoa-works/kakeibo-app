@@ -56,16 +56,11 @@
   --cal-sunday: #c0673f;          /* 日曜の文字 */
   --cal-saturday: #3f5f95;        /* 土曜の文字 */
   --cal-rule: #b9a89a;            /* カレンダーの罫線 */
-  --cal-sheet: #ffffff;           /* カレンダーの紙 */
   --cal-spent: #a08670;           /* 使った日の金額の文字 */
   --cal-selected: #f6eee3;        /* 選んだ日の背景 */
-
-  /* カレンダーのチェック柄（下地＋重ねる3色） */
-  --plaid-base: #c98a62;
-  --plaid-a: rgba(95, 127, 153, 0.55);  /* くすんだ青 */
-  --plaid-b: rgba(122, 74, 53, 0.45);   /* こげ茶 */
-  --plaid-c: rgba(240, 196, 150, 0.45); /* うすいオレンジ */
-  --plaid-title: #ffffff;               /* チェック柄の上の文字 */
+  --cal-selected-line: #c6ad86;   /* 選んだ日のふち */
+  --cal-today: #c6ad86;           /* 今日の丸 */
+  --cal-today-text: #ffffff;      /* 今日の数字 */
 
   /* シールの色 */
   --st-mint: #6dbf9c;
@@ -1353,52 +1348,8 @@ label {
 /* =========================================
    カレンダー（チェック柄の枠・紙・シール）
    ========================================= */
-.plaid-frame {
-  padding: 6px 14px 16px;
-  border-radius: var(--radius-card);
-  background-color: var(--plaid-base);
-  background-image:
-    repeating-linear-gradient(90deg, var(--plaid-a) 0 14px, transparent 14px 30px, var(--plaid-b) 30px 36px, transparent 36px 52px),
-    repeating-linear-gradient(0deg, var(--plaid-a) 0 14px, transparent 14px 30px, var(--plaid-b) 30px 36px, transparent 36px 52px),
-    repeating-linear-gradient(45deg, var(--plaid-c) 0 1.5px, transparent 1.5px 4.5px);
-  box-shadow: var(--shadow-card);
-}
-
-.plaid-title {
-  margin: 4px 0 8px;
-  color: var(--plaid-title);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-align: center;
-  text-shadow: 0 1px 3px var(--plaid-b);
-}
-
-.cal-sheet {
-  padding: 18px 12px 14px;
-  border-radius: 6px;
-  background: var(--cal-sheet);
-}
-
-.cal-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  color: var(--color-strong);
-  font-weight: 700;
-}
-
-.cal-year,
-.cal-month-en {
-  font-size: 17px;
-  letter-spacing: 0.04em;
-}
-
-.cal-month {
-  font-size: 54px;
-  line-height: 1;
+.cal-card {
+  padding: 14px 10px 10px;
 }
 
 .cal-weeks,
@@ -1450,6 +1401,7 @@ label {
 
 .cal-cell.is-selected {
   background: var(--cal-selected);
+  box-shadow: inset 0 0 0 2px var(--cal-selected-line);
 }
 
 .cal-day {
@@ -1472,9 +1424,15 @@ label {
 }
 
 .cal-cell.is-today .cal-day {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75em;
+  height: 1.75em;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--cal-today);
+  color: var(--cal-today-text);
 }
 
 .cal-amount {
@@ -1482,8 +1440,10 @@ label {
   overflow: hidden;
   margin-top: 4px;
   font-size: 11px;
+  letter-spacing: -0.02em;
   color: var(--cal-spent);
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: center;
 }
 
 /* シール */
@@ -1640,12 +1600,12 @@ label {
 }
 
 @media (max-width: 360px) {
-  .cal-sheet {
-    padding: 14px 6px 10px;
+  .cal-card {
+    padding: 12px 6px 8px;
   }
 
-  .plaid-frame {
-    padding: 4px 8px 10px;
+  .cal-amount {
+    font-size: 10px;
   }
 
   .sticker.is-cell {
@@ -1653,9 +1613,6 @@ label {
     height: 28px;
   }
 
-  .cal-month {
-    font-size: 46px;
-  }
 }
 
 /* せまい画面では「差額」を下の段に広げて、金額が途中で折り返さないようにする */

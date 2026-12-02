@@ -5,7 +5,6 @@
    - 数えるのは記録した支出だけ（収入・固定費は入れない）
    ========================================= */
 
-const MONTH_NAMES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEK_NAMES_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -53,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  /* ---------- チェック柄の枠と、カレンダーの紙 ---------- */
+  /* ---------- カレンダー ---------- */
   function sheet(year, mon, dayCount, dateOf, days, today) {
     const start = APP_CONFIG.weekStartsOn;
     const weekClass = (w) => (w === 0 ? " is-sunday" : w === 6 ? " is-saturday" : "");
@@ -76,7 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
       let inside = null;
       if (info) {
         label += `、支出 ${Money.format(info.amount)}`;
-        inside = h("span", { class: "cal-amount" }, shortYen(info.amount));
+        // 金額は全部の数字で出す。入りきらないときは、カンマのところで折り返す
+        const parts = info.amount.toLocaleString("ja-JP").split(",");
+        inside = h("span", { class: "cal-amount" }, parts.map((part, i) => (i < parts.length - 1 ? [part + ",", h("wbr")] : part)).flat());
       } else if (!isFuture) {
         const id = StickerArt.forDate(date);
         label += `、ノーマネーデー（シール：${StickerArt.name(id)}）`;
@@ -106,20 +107,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return h(
       "section",
-      { class: "plaid-frame", "aria-label": `${Month.label(month)}のノーマネーデーカレンダー` },
-      h("p", { class: "plaid-title" }, "ノーマネーデー カレンダー"),
-      h(
-        "div",
-        { class: "cal-sheet" },
-        h(
-          "div",
-          { class: "cal-head" },
-          h("span", { class: "cal-year" }, year),
-          h("span", { class: "cal-month" }, mon),
-          h("span", { class: "cal-month-en" }, MONTH_NAMES_EN[mon - 1])
-        ),
-        h("div", { class: "cal-grid" }, h("div", { class: "cal-weeks" }, head), h("div", { class: "cal-days" }, cells))
-      )
+      { class: "card cal-card", "aria-label": `${Month.label(month)}のカレンダー` },
+      h("div", { class: "cal-grid" }, h("div", { class: "cal-weeks" }, head), h("div", { class: "cal-days" }, cells))
     );
   }
 
@@ -215,10 +204,5 @@ document.addEventListener("DOMContentLoaded", () => {
       )
     );
     return card;
-  }
-
-  // マスの中の短い金額 "2,034" "1.2万"
-  function shortYen(amount) {
-    return amount >= 10000 ? `${(amount / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 1 })}万` : amount.toLocaleString("ja-JP");
   }
 });
