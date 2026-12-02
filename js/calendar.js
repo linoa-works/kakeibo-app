@@ -123,7 +123,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const info = days[date];
       const isFuture = date > today;
       const w = new Date(year, mon - 1, d).getDay();
-      let label = `${mon}月${d}日`;
+      const holiday = Holidays.name(date);
+      let label = `${mon}月${d}日` + (holiday ? `（${holiday}）` : "");
       let inside = null;
       if (info) {
         label += `、支出 ${Money.format(info.amount)}`;
@@ -132,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inside = h("span", { class: "cal-amount" }, parts.map((part, i) => (i < parts.length - 1 ? [part + ",", h("wbr")] : part)).flat());
       } else if (!isFuture) {
         const id = StickerArt.forDate(date);
-        label += `、ノーマネーデー（シール：${StickerArt.name(id)}）`;
+        label += `、NMD（シール：${StickerArt.name(id)}）`;
         inside = StickerArt.element(id, "sticker is-cell" + (date === poppedDate ? " is-pop" : ""), StickerArt.tilt(date));
       }
       cells.push(
@@ -145,7 +146,8 @@ document.addEventListener("DOMContentLoaded", () => {
             "aria-label": label + "（押すと内訳が出ます）",
             onclick: (event) => openSheet(date, event.currentTarget),
           },
-          h("span", { class: "cal-day" + weekClass(w) }, d),
+          // 祝日は日曜と同じ赤い色
+          h("span", { class: "cal-day" + (holiday ? " is-holiday" : weekClass(w)) }, d),
           inside
         )
       );
@@ -171,10 +173,9 @@ document.addEventListener("DOMContentLoaded", () => {
       h(
         "div",
         { class: "calendar-stats" },
-        h("div", { class: "calendar-stat is-nmd" }, h("span", { class: "balance-label" }, "ノーマネーデー"), h("span", { class: "balance-value" }, `${nmdCount}日`)),
-        h("div", { class: "calendar-stat" }, h("span", { class: "balance-label" }, "使った日"), h("span", { class: "balance-value" }, `${pastCount - nmdCount}日`))
+        h("div", { class: "calendar-stat is-nmd" }, h("span", { class: "balance-label" }, "NMD"), h("span", { class: "balance-value" }, `${nmdCount}日`))
       ),
-      streak >= 2 && month === Month.current() ? h("p", { class: "calendar-streak" }, `今日まで${streak}日つづけて、ノーマネーデーです`) : null,
+      streak >= 2 && month === Month.current() ? h("p", { class: "calendar-streak" }, `今日まで${streak}日つづけて、NMDです`) : null,
       h("p", { class: "note" }, "日にちを押すと、その日の内訳が大きく出ます。記録した支出で数え、収入と固定費は入りません。今日より先の日は数えません。")
     );
   }
@@ -184,7 +185,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const today = DateUtil.today();
     const [, m, d] = selected.split("-").map(Number);
     const weekday = ["日", "月", "火", "水", "木", "金", "土"][new Date(selected.replaceAll("-", "/")).getDay()];
-    sheetTitle.textContent = `${m}月${d}日（${weekday}）`;
+    const holiday = Holidays.name(selected);
+    sheetTitle.textContent = `${m}月${d}日（${weekday}${holiday ? "・" + holiday : ""}）`;
 
     const parts = [];
     if (selected > today) {
@@ -238,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "div",
         { class: "nmd-hero" },
         StickerArt.element(current, "sticker is-large", StickerArt.tilt(selected)),
-        h("div", { class: "nmd-text" }, h("span", { class: "day-sheet-lead" }, "ノーマネーデー！"), h("span", { class: "note is-tight" }, chosen ? "自分で選んだシールです。" : "シールはおまかせで貼られています。下から好きなシールに貼り替えられます。"))
+        h("div", { class: "nmd-text" }, h("span", { class: "day-sheet-lead" }, "NMD！"), h("span", { class: "note is-tight" }, chosen ? "自分で選んだシールです。" : "シールはおまかせで貼られています。下から好きなシールに貼り替えられます。"))
       ),
       h("p", { class: "field-label" }, "シールを選ぶ"),
       h(
