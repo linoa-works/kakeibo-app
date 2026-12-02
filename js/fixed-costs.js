@@ -101,7 +101,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const categorySelect = h(
       "select",
       { class: "boxed-input", id: "fixed-category" },
-      APP_CONFIG.expenseCategories.map((category) => h("option", { value: category.id, selected: editing ? editing.categoryId === category.id : category.id === "otherExpense" }, category.name))
+      // 固定費で選べるカテゴリ（立て替えなどの変動費だけのものは出さない。変更中の固定費のカテゴリは残す）
+      Categories.choices("expense", "fixed", editing ? editing.categoryId : null).map((category) => h("option", { value: category.id, selected: editing ? editing.categoryId === category.id : category.id === "otherExpense" }, category.name))
     );
     // 支払い方法（前の版で登録して未設定のものは「選んでください」から始める）
     const currentPayment = editing ? editing.payment : APP_CONFIG.defaultFixedPayment;

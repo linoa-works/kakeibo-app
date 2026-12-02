@@ -103,6 +103,15 @@ const Categories = {
     return type === "income" ? APP_CONFIG.incomeCategories : APP_CONFIG.expenseCategories;
   },
 
+  /**
+   * 選べるカテゴリ（where："variable"＝入力画面 ／ "fixed"＝固定費）
+   * keepId：今の記録が使っているカテゴリ。選べないカテゴリでも、修正のときは残しておく
+   */
+  choices(type, where, keepId = null) {
+    if (type === "income") return APP_CONFIG.incomeCategories;
+    return APP_CONFIG.expenseCategories.filter((category) => !category.use || category.use === where || category.id === keepId);
+  },
+
   // 見つからないとき（設定から消したなど）は「その他」として扱う
   find(type, id) {
     const list = this.list(type);

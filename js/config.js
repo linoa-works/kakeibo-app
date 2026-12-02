@@ -5,7 +5,7 @@
 const APP_CONFIG = {
   appName: "家計簿",
   // アプリの版。main に入れて公開するたびに上げる（上がると、開いたときに自動の控えを取る）
-  version: "1.7.0",
+  version: "1.8.0",
   // アプリ名の下に出す、小さな英字
   appSubtitle: "money diary",
 
@@ -43,21 +43,24 @@ const APP_CONFIG = {
   ],
 
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）
+  // use：どこで選べるか。"variable"＝入力画面（変動費）だけ、"fixed"＝固定費だけ、書かなければ両方
   expenseCategories: [
     { id: "food", name: "食費", color: "food" },
     { id: "eatout", name: "外食", color: "eatout" },
     { id: "transport", name: "交通費", color: "transport" },
-    { id: "commute", name: "定期代", color: "commute" },
+    { id: "commute", name: "定期代", color: "commute", use: "fixed" },
     { id: "beauty", name: "美容", color: "beauty" },
     { id: "oshi", name: "推し活", color: "oshi" },
     { id: "shopping", name: "買い物", color: "shopping" },
     { id: "daily", name: "日用品", color: "daily" },
-    { id: "rent", name: "家賃", color: "rent" },
+    { id: "rent", name: "家賃", color: "rent", use: "fixed" },
+    { id: "invest", name: "投資", color: "invest", use: "fixed" },
     { id: "utility", name: "光熱費", color: "utility" },
     { id: "medical", name: "医療", color: "medical" },
     { id: "social", name: "交際費", color: "social" },
-    { id: "advanceTransport", name: "立て替え交通費", color: "advance-transport" },
-    { id: "advanceFood", name: "立て替え食費", color: "advance-food" },
+    { id: "entertainment", name: "娯楽費", color: "entertainment" },
+    { id: "advanceTransport", name: "立て替え交通費", color: "advance-transport", use: "variable" },
+    { id: "advanceFood", name: "立て替え食費", color: "advance-food", use: "variable" },
     { id: "otherExpense", name: "その他", color: "other" },
   ],
 

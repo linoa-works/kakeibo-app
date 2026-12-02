@@ -59,7 +59,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // カテゴリ（前に選んだものがなければ、いちばん上）
-    const categories = Categories.list(state.type);
+    // 入力画面で選べるカテゴリ（家賃などの固定費だけのものは出さない。修正中の記録のカテゴリは残す）
+    const categories = Categories.choices(state.type, "variable", editing && editing.type === state.type ? editing.categoryId : null);
     if (!categories.some((c) => c.id === state.categoryId[state.type])) {
       state.categoryId[state.type] = categories[0].id;
     }
