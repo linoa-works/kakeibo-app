@@ -21,13 +21,21 @@ const APP_CONFIG = {
   // 絵は js/stickers.js にある
   stickers: [
     { id: "nmd", name: "NMD" },
-    { id: "star", name: "ほし" },
-    { id: "flower", name: "おはな" },
-    { id: "heart", name: "ハート" },
-    { id: "clover", name: "クローバー" },
-    { id: "paw", name: "にくきゅう" },
-    { id: "piggy", name: "ぶた" },
-    { id: "smile", name: "にこにこ" },
+    { id: "tulip", name: "チューリップ" },
+    { id: "littleFlower", name: "小花" },
+    { id: "daisy", name: "デイジー" },
+    { id: "flowerPot", name: "植木鉢" },
+    { id: "bunny", name: "うさぎ" },
+    { id: "chick", name: "ひよこ" },
+    { id: "bear", name: "くま" },
+    { id: "cat", name: "ねこ" },
+    { id: "shortcake", name: "ケーキ" },
+    { id: "donut", name: "ドーナツ" },
+    { id: "muffin", name: "マフィン" },
+    { id: "pudding", name: "プリン" },
+    { id: "latte", name: "カフェラテ" },
+    { id: "creamSoda", name: "ソーダ" },
+    { id: "tea", name: "紅茶" },
   ],
 
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）

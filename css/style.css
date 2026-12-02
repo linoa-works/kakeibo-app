@@ -62,17 +62,34 @@
   --cal-today: #c6ad86;           /* 今日の丸 */
   --cal-today-text: #ffffff;      /* 今日の数字 */
 
-  /* シールの色 */
-  --st-mint: #6dbf9c;
-  --st-yellow: #f5cb4f;
-  --st-pink: #f1a2b9;
-  --st-red: #e86f7b;
-  --st-green: #86c477;
-  --st-brown: #b88660;
-  --st-pig: #f6b9c6;
-  --st-pig-dark: #e2899e;
-  --st-ink: #5b4a3b;
-  --st-edge: #ffffff;                   /* シールのふち */
+  /* シールの色（js/stickers.js の f-○○ と名前を合わせる） */
+  --st-line: #5b4a3b;        /* 線・目 */
+  --st-edge: #ffffff;        /* シールのふち */
+  --st-white: #fffdf8;       /* 白いもの */
+  --st-cream: #fbf1dc;       /* クリーム色 */
+  --st-leaf: #9cc98a;        /* 葉っぱ */
+  --st-red: #ea8a80;         /* 赤（チューリップ・いちご） */
+  --st-lilac: #c9a9e4;       /* うす紫 */
+  --st-yellow: #f6d76c;      /* 黄色 */
+  --st-orange: #f2a65e;      /* オレンジ */
+  --st-terracotta: #d98d65;  /* 植木鉢 */
+  --st-mint: #7fc6a6;        /* ミント（NMD） */
+  --st-pink: #f2a9bd;        /* ピンク */
+  --st-pink-light: #f9d3da;  /* うすいピンク */
+  --st-blush: #f6b8b4;       /* ほっぺ */
+  --st-chick: #fbe08a;       /* ひよこ */
+  --st-bear: #d9ae84;        /* くま */
+  --st-bear-dark: #b8875f;   /* くまの耳 */
+  --st-cat: #f3c592;         /* ねこ */
+  --st-sponge: #f6dfa6;      /* スポンジ */
+  --st-dough: #e5b47c;       /* ドーナツの生地 */
+  --st-paper: #f3d6c4;       /* マフィンのカップ */
+  --st-muffin: #c8935f;      /* マフィン */
+  --st-custard: #f8df8e;     /* プリン */
+  --st-caramel: #b9774a;     /* カラメル */
+  --st-coffee: #b4835c;      /* コーヒー */
+  --st-soda: #a8dc98;        /* メロンソーダ */
+  --st-tea: #e3b47c;         /* 紅茶 */
   --st-shadow: rgba(91, 74, 59, 0.28);  /* シールの影 */
 
   /* 字体：丸みのあるゴシック体でそろえる */
@@ -1474,41 +1491,87 @@ label {
   height: 40px;
 }
 
-.sticker .st-edge > * {
-  fill: var(--st-edge);
-  stroke: var(--st-edge);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.sticker .f-mint { fill: var(--st-mint); }
-.sticker .f-yellow { fill: var(--st-yellow); }
-.sticker .f-pink { fill: var(--st-pink); }
+/* シールの絵の色 */
+.sticker .f-line { fill: var(--st-line); }
+.sticker .f-white { fill: var(--st-white); }
+.sticker .f-cream { fill: var(--st-cream); }
+.sticker .f-leaf { fill: var(--st-leaf); }
 .sticker .f-red { fill: var(--st-red); }
-.sticker .f-green { fill: var(--st-green); }
-.sticker .f-brown { fill: var(--st-brown); }
-.sticker .f-pig { fill: var(--st-pig); }
-.sticker .f-pig-dark { fill: var(--st-pig-dark); }
-.sticker .f-ink { fill: var(--st-ink); }
-.sticker .f-white { fill: var(--st-edge); }
+.sticker .f-lilac { fill: var(--st-lilac); }
+.sticker .f-yellow { fill: var(--st-yellow); }
+.sticker .f-orange { fill: var(--st-orange); }
+.sticker .f-terracotta { fill: var(--st-terracotta); }
+.sticker .f-mint { fill: var(--st-mint); }
+.sticker .f-pink { fill: var(--st-pink); }
+.sticker .f-pink-light { fill: var(--st-pink-light); }
+.sticker .f-blush { fill: var(--st-blush); }
+.sticker .f-chick { fill: var(--st-chick); }
+.sticker .f-bear { fill: var(--st-bear); }
+.sticker .f-bear-dark { fill: var(--st-bear-dark); }
+.sticker .f-cat { fill: var(--st-cat); }
+.sticker .f-sponge { fill: var(--st-sponge); }
+.sticker .f-dough { fill: var(--st-dough); }
+.sticker .f-paper { fill: var(--st-paper); }
+.sticker .f-muffin { fill: var(--st-muffin); }
+.sticker .f-custard { fill: var(--st-custard); }
+.sticker .f-caramel { fill: var(--st-caramel); }
+.sticker .f-coffee { fill: var(--st-coffee); }
+.sticker .f-soda { fill: var(--st-soda); }
+.sticker .f-tea { fill: var(--st-tea); }
 
-.sticker .l-white,
-.sticker .l-ink {
-  fill: none;
-  stroke-width: 1.6px;
+/* ふちの線（ぬりのある形） */
+.sticker .ol,
+.sticker .ol-under > * {
+  stroke: var(--st-line);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.sticker .l-white { stroke: var(--st-edge); }
-.sticker .l-ink { stroke: var(--st-ink); }
+/* いくつかの形をまとめて、外がわだけに線を引く（下に太い線、上にぬり） */
+.sticker .ol-under > * {
+  stroke-width: 2.8px;
+}
+
+/* 線だけ */
+.sticker .ln,
+.sticker .ln-white {
+  fill: none;
+  stroke: var(--st-line);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sticker .ln-white {
+  stroke: var(--st-white);
+}
+
+.sticker .ln-thick {
+  stroke-width: 2.6px;
+}
+
+.sticker .ln-straw {
+  stroke: var(--st-red);
+  stroke-width: 2.4px;
+}
 
 .sticker .st-text {
-  fill: var(--st-edge);
+  fill: var(--st-white);
   font-family: var(--font-base);
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-anchor: middle;
+}
+
+/* 白いふち（シールの切り口）。ほかの色より後に書いて、上書きする */
+.sticker g.st-edge * {
+  fill: var(--st-edge);
+  stroke: var(--st-edge);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 /* 日数のまとめ */
@@ -1637,4 +1700,29 @@ label {
 /* グラフが読めなかったときは、お知らせの高さだけにする */
 .chart-box:has(> p) {
   height: auto;
+}
+
+/* シールの名前は1行で出す */
+.sticker-choice > span:last-child {
+  max-width: 100%;
+  font-size: 10.5px;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .sticker-picker {
+    gap: 6px;
+  }
+
+  .sticker-choice {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .sticker-choice > span:last-child {
+    font-size: 9.5px;
+    letter-spacing: -0.06em;
+  }
 }
