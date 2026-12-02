@@ -14,6 +14,8 @@
                   from の月から until の月まで（until が null なら、ずっと）含める
    - savings    : 貯金の記録 { id, amount, date, memo, createdAt }（取り崩しは amount がマイナス）
    - savingsGoal: 貯金の目標金額（数字。未設定は null）
+   - stickers   : ノーマネーデーに自分で選んだシール { "YYYY-MM-DD": シールのid }
+                  （選んでいない日は「おまかせ」で、ここには入らない）
    - inputPrefs : 入力画面で前回選んだもの（カテゴリ・支払い方法）
    ========================================= */
 
@@ -173,6 +175,27 @@ const Savings = {
   },
 };
 
+/* ---------- ノーマネーデーのシール ---------- */
+const Stickers = {
+  all() {
+    const value = AppStorage.load("stickers", {});
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  },
+
+  // その日に自分で選んだシール（おまかせなら null）
+  chosen(date) {
+    return this.all()[date] || null;
+  },
+
+  // シールを選ぶ（null で「おまかせ」に戻す）
+  choose(date, stickerId) {
+    const map = this.all();
+    if (stickerId) map[date] = stickerId;
+    else delete map[date];
+    return AppStorage.save("stickers", map);
+  },
+};
+
 /* ---------- 入力画面で前回選んだもの ---------- */
 const InputPrefs = {
   load() {
@@ -189,14 +212,16 @@ const InputPrefs = {
    データの形を変えたら VERSION を上げ、migrate() で古い形も読めるようにする。 */
 const Backup = {
   APP_MARK: "kakeibo-backup",
-  // 版1：最初の形 ／ 版2：固定費に支払い方法（payment）がついた
-  VERSION: 2,
-  KEYS: ["records", "fixedCosts", "savings", "savingsGoal"],
+  // 版1：最初の形 ／ 版2：固定費に支払い方法（payment）がついた ／ 版3：シール（stickers）がついた
+  VERSION: 3,
+  KEYS: ["records", "fixedCosts", "savings", "savingsGoal", "stickers"],
+  // データがないときの中身
+  EMPTY: { records: [], fixedCosts: [], savings: [], savingsGoal: null, stickers: {} },
 
   // 今のデータをまとめる
   create() {
     const data = {};
-    this.KEYS.forEach((key) => (data[key] = AppStorage.load(key, key === "savingsGoal" ? null : [])));
+    this.KEYS.forEach((key) => (data[key] = AppStorage.load(key, this.EMPTY[key])));
     return {
       app: this.APP_MARK,
       version: this.VERSION,
@@ -242,6 +267,8 @@ const Backup = {
       fixedCosts,
       savings: data.savings || [],
       savingsGoal: data.savingsGoal ?? null,
+      // 版2までにはシールがないので、空にする
+      stickers: data.stickers && typeof data.stickers === "object" && !Array.isArray(data.stickers) ? data.stickers : {},
     };
   },
 

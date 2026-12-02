@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
       `固定費：${data.fixedCosts.length}件`,
       `貯金の記録：${data.savings.length}件`,
       `貯金の目標：${data.savingsGoal ? Money.format(data.savingsGoal) : "未設定"}`,
+      `自分で選んだシール：${Object.keys(data.stickers || {}).length}日`,
     ];
   }
 

@@ -53,13 +53,32 @@
   --cat-other: #dfe2ea;
 
   /* カレンダーの色 */
-  --cal-spend-1: #f3e3cc;         /* 使った日（少し） */
-  --cal-spend-2: #e6c79b;         /* 使った日（ふつう） */
-  --cal-spend-3: #cf9f63;         /* 使った日（たくさん） */
-  --cal-no-spend: #dcefdc;        /* 使わなかった日 */
-  --cal-no-spend-mark: #5f9a72;   /* 使わなかった日の印 */
-  --cal-sunday: #c0675a;          /* 日曜の文字 */
-  --cal-saturday: #5b7fb0;        /* 土曜の文字 */
+  --cal-sunday: #c0673f;          /* 日曜の文字 */
+  --cal-saturday: #3f5f95;        /* 土曜の文字 */
+  --cal-rule: #b9a89a;            /* カレンダーの罫線 */
+  --cal-sheet: #ffffff;           /* カレンダーの紙 */
+  --cal-spent: #a08670;           /* 使った日の金額の文字 */
+  --cal-selected: #f6eee3;        /* 選んだ日の背景 */
+
+  /* カレンダーのチェック柄（下地＋重ねる3色） */
+  --plaid-base: #c98a62;
+  --plaid-a: rgba(95, 127, 153, 0.55);  /* くすんだ青 */
+  --plaid-b: rgba(122, 74, 53, 0.45);   /* こげ茶 */
+  --plaid-c: rgba(240, 196, 150, 0.45); /* うすいオレンジ */
+  --plaid-title: #ffffff;               /* チェック柄の上の文字 */
+
+  /* シールの色 */
+  --st-mint: #6dbf9c;
+  --st-yellow: #f5cb4f;
+  --st-pink: #f1a2b9;
+  --st-red: #e86f7b;
+  --st-green: #86c477;
+  --st-brown: #b88660;
+  --st-pig: #f6b9c6;
+  --st-pig-dark: #e2899e;
+  --st-ink: #5b4a3b;
+  --st-edge: #ffffff;                   /* シールのふち */
+  --st-shadow: rgba(91, 74, 59, 0.28);  /* シールの影 */
 
   /* 字体：丸みのあるゴシック体でそろえる */
   --font-base: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
@@ -1332,13 +1351,211 @@ label {
 }
 
 /* =========================================
-   使った日カレンダー
+   カレンダー（チェック柄の枠・紙・シール）
    ========================================= */
+.plaid-frame {
+  padding: 6px 14px 16px;
+  border-radius: var(--radius-card);
+  background-color: var(--plaid-base);
+  background-image:
+    repeating-linear-gradient(90deg, var(--plaid-a) 0 14px, transparent 14px 30px, var(--plaid-b) 30px 36px, transparent 36px 52px),
+    repeating-linear-gradient(0deg, var(--plaid-a) 0 14px, transparent 14px 30px, var(--plaid-b) 30px 36px, transparent 36px 52px),
+    repeating-linear-gradient(45deg, var(--plaid-c) 0 1.5px, transparent 1.5px 4.5px);
+  box-shadow: var(--shadow-card);
+}
+
+.plaid-title {
+  margin: 4px 0 8px;
+  color: var(--plaid-title);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-shadow: 0 1px 3px var(--plaid-b);
+}
+
+.cal-sheet {
+  padding: 18px 12px 14px;
+  border-radius: 6px;
+  background: var(--cal-sheet);
+}
+
+.cal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--color-strong);
+  font-weight: 700;
+}
+
+.cal-year,
+.cal-month-en {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.cal-month {
+  font-size: 54px;
+  line-height: 1;
+}
+
+.cal-weeks,
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.cal-week {
+  padding: 2px 0 4px;
+  border-bottom: 1px solid var(--cal-rule);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--color-strong);
+}
+
+.cal-week + .cal-week {
+  border-left: 1px solid var(--cal-rule);
+}
+
+.cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 4px 1px 4px;
+  border: none;
+  border-bottom: 1px solid var(--cal-rule);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* 2列目から7列目は、左にも線を引く */
+.cal-cell:not(:nth-child(7n + 1)) {
+  border-left: 1px solid var(--cal-rule);
+}
+
+.cal-cell.is-blank {
+  cursor: default;
+}
+
+.cal-cell.is-selected {
+  background: var(--cal-selected);
+}
+
+.cal-day {
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.cal-day.is-sunday,
+.cal-week.is-sunday {
+  color: var(--cal-sunday);
+}
+
+.cal-day.is-saturday,
+.cal-week.is-saturday {
+  color: var(--cal-saturday);
+}
+
+.cal-cell.is-future .cal-day {
+  opacity: 0.45;
+}
+
+.cal-cell.is-today .cal-day {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.cal-amount {
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--cal-spent);
+  white-space: nowrap;
+}
+
+/* シール */
+.sticker {
+  display: inline-flex;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 1.5px var(--st-shadow));
+}
+
+.sticker svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sticker.is-cell {
+  width: 32px;
+  height: 32px;
+}
+
+.sticker.is-large {
+  width: 76px;
+  height: 76px;
+}
+
+.sticker.is-choice {
+  width: 40px;
+  height: 40px;
+}
+
+.sticker .st-edge > * {
+  fill: var(--st-edge);
+  stroke: var(--st-edge);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.sticker .f-mint { fill: var(--st-mint); }
+.sticker .f-yellow { fill: var(--st-yellow); }
+.sticker .f-pink { fill: var(--st-pink); }
+.sticker .f-red { fill: var(--st-red); }
+.sticker .f-green { fill: var(--st-green); }
+.sticker .f-brown { fill: var(--st-brown); }
+.sticker .f-pig { fill: var(--st-pig); }
+.sticker .f-pig-dark { fill: var(--st-pig-dark); }
+.sticker .f-ink { fill: var(--st-ink); }
+.sticker .f-white { fill: var(--st-edge); }
+
+.sticker .l-white,
+.sticker .l-ink {
+  fill: none;
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+.sticker .l-white { stroke: var(--st-edge); }
+.sticker .l-ink { stroke: var(--st-ink); }
+
+.sticker .st-text {
+  fill: var(--st-edge);
+  font-family: var(--font-base);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+}
+
+/* 日数のまとめ */
 .calendar-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin: 4px 0 8px;
 }
 
 .calendar-stat {
@@ -1346,166 +1563,121 @@ label {
   flex-direction: column;
   padding: 10px 12px;
   border-radius: var(--radius-box);
+  background: var(--color-chip);
 }
 
-.calendar-stat.is-spent {
-  background: var(--cal-spend-1);
-}
-
-.calendar-stat.is-no-spend {
-  background: var(--cal-no-spend);
+.calendar-stat.is-nmd {
+  background: var(--color-summary);
 }
 
 .calendar-streak {
-  margin: 0 0 8px;
-  color: var(--cal-no-spend-mark);
-  font-size: 14px;
+  margin: 10px 0 0;
+  color: var(--color-strong);
+  font-size: 15px;
   font-weight: 700;
 }
 
-.calendar-grid {
-  margin-top: 8px;
+/* 選んだ日：ノーマネーデーとシール選び */
+.nmd-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
 }
 
-.calendar-row,
-.calendar-days {
+.nmd-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nmd-text .card-title {
+  margin: 0;
+}
+
+.nmd-text .note.is-tight {
+  margin: 4px 0 0;
+}
+
+.sticker-picker {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.calendar-week {
-  padding: 4px 0;
-  font-size: 13px;
-  text-align: center;
-  color: var(--color-sub);
-}
-
-.calendar-week.is-sunday,
-.calendar-day.is-sunday {
-  color: var(--cal-sunday);
-}
-
-.calendar-week.is-saturday,
-.calendar-day.is-saturday {
-  color: var(--cal-saturday);
-}
-
-.calendar-cell {
+.sticker-choice {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 1px;
+  gap: 4px;
   min-width: 0;
-  min-height: 52px;
-  padding: 5px 2px 4px;
+  padding: 10px 2px 8px;
   border: 2px solid transparent;
-  border-radius: 12px;
-  background: transparent;
+  border-radius: var(--radius-box);
+  background: var(--color-chip);
   color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.2;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.calendar-cell.is-blank {
+.sticker-choice.is-selected {
+  border-color: var(--color-strong);
+  background: var(--color-card);
+  font-weight: 700;
+}
+
+.text-button:disabled {
+  color: var(--color-placeholder);
+  text-decoration: none;
   cursor: default;
 }
 
-.calendar-cell.is-no-spend {
-  background: var(--cal-no-spend);
-}
-
-.calendar-cell.level-1 {
-  background: var(--cal-spend-1);
-}
-
-.calendar-cell.level-2 {
-  background: var(--cal-spend-2);
-}
-
-.calendar-cell.level-3 {
-  background: var(--cal-spend-3);
-}
-
-.calendar-cell.is-future {
-  color: var(--color-placeholder);
-}
-
-.calendar-cell.is-future .calendar-day {
-  color: var(--color-placeholder);
-}
-
-.calendar-cell.is-today .calendar-day {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.calendar-cell.is-selected {
-  border-color: var(--color-strong);
-}
-
-.calendar-day {
-  font-weight: 700;
-}
-
-.calendar-amount {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 11px;
-  color: var(--color-strong);
+/* 下のタブが5つになったので、文字を少し小さくする */
+.bottom-nav-item {
+  font-size: 12px;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
-.calendar-mark {
-  font-size: 12px;
-  color: var(--cal-no-spend-mark);
+@media (max-width: 360px) {
+  .cal-sheet {
+    padding: 14px 6px 10px;
+  }
+
+  .plaid-frame {
+    padding: 4px 8px 10px;
+  }
+
+  .sticker.is-cell {
+    width: 28px;
+    height: 28px;
+  }
+
+  .cal-month {
+    font-size: 46px;
+  }
 }
 
-.calendar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--color-sub);
+/* せまい画面では「差額」を下の段に広げて、金額が途中で折り返さないようにする */
+.balance-value {
+  white-space: nowrap;
 }
 
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+@media (max-width: 400px) {
+  .balance-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .balance-item.is-diff,
+  .balance-item.is-minus {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
 }
 
-.legend-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  font-size: 10px;
-}
-
-.legend-chip.is-no-spend {
-  background: var(--cal-no-spend);
-  color: var(--cal-no-spend-mark);
-}
-
-.legend-chip.level-1 {
-  background: var(--cal-spend-1);
-}
-
-.legend-chip.level-2 {
-  background: var(--cal-spend-2);
-}
-
-.legend-chip.level-3 {
-  background: var(--cal-spend-3);
-}
-
-.calendar-detail {
-  margin-top: 6px;
+/* グラフが読めなかったときは、お知らせの高さだけにする */
+.chart-box:has(> p) {
+  height: auto;
 }

@@ -45,6 +45,7 @@ const ICONS = {
   home: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path class="fill-soft" d="M6 13v10h16V13l-8-7z"/><path d="M3.5 14 14 5l10.5 9"/><path d="M11.5 23v-5.5a2.5 2.5 0 0 1 5 0V23"/></svg>',
   input: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect class="fill-soft" x="5" y="5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M8.5 11h7M8.5 15h4"/><path class="fill-accent" d="m16.5 20.5 7-7 2 2-7 7-2.6.6z"/></svg>',
   chart: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect class="fill-soft" x="4" y="4.5" width="20" height="19" rx="2"/><path class="fill-accent" d="M9 20v-5h3v5zM13.5 20v-9h3v9zM18 20v-7h1.5"/></svg>',
+  calendar: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect class="fill-soft" x="4" y="6" width="20" height="18" rx="2.5"/><path d="M4 11h20M9.5 3.5v5M18.5 3.5v5"/><path class="fill-accent" d="m17.5 14.5 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.3 1.3.4-2.6-1.9-1.8 2.7-.4z"/></svg>',
   bag: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path class="fill-accent" d="M10 3.5h8l-2 4h-4z"/><path class="fill-accent" d="M11.5 7.5C6.5 10 5 15 5 18c0 4 3.5 6 9 6s9-2 9-6c0-3-1.5-8-6.5-10.5z"/><path d="M11.5 13.5 14 16.5l2.5-3M14 16.5V21M11.5 18h5M11.5 20.2h5"/></svg>',
   sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6z"/><path d="M5 17.5c.3 1.2.8 1.7 2 2-1.2.3-1.7.8-2 2-.3-1.2-.8-1.7-2-2 1.2-.3 1.7-.8 2-2z"/></svg>',
   chevronLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>',
@@ -138,6 +139,7 @@ const NAV_ITEMS = [
   { page: "home", href: "index.html", label: "ホーム", icon: "home" },
   { page: "input", href: "input.html", label: "入力", icon: "input" },
   { page: "breakdown", href: "breakdown.html", label: "内訳", icon: "chart" },
+  { page: "calendar", href: "calendar.html", label: "カレンダー", icon: "calendar" },
   { page: "savings", href: "savings.html", label: "貯金", icon: "bag" },
 ];
 
