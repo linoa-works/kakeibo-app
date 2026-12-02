@@ -50,16 +50,28 @@ document.addEventListener("DOMContentLoaded", () => {
   function categoryCard(summary, chartBox) {
     const rows = Summary.byCategory(month);
     const title = h("h2", { class: "card-title" }, `カテゴリ別内訳（支出 ${Money.format(summary.expense)}）`);
+    const balance = balanceRow(summary);
     if (rows.length === 0) {
-      return h("section", { class: "card" }, title, h("p", { class: "note" }, "この月の支出はまだありません。"));
+      return h("section", { class: "card" }, title, balance, h("p", { class: "note" }, "この月の支出はまだありません。"));
     }
     const fixedNames = summary.fixedList.map((item) => item.name);
+    // 円グラフのまん中に、収入と支出の差額を出す（グラフが読めないときは出さない）
+    const center = Charts.isReady()
+      ? h(
+          "div",
+          { class: "donut-center", "aria-hidden": "true" },
+          h("span", { class: "donut-center-label" }, "収入 − 支出"),
+          h("span", { class: "donut-center-value" + (summary.remain < 0 ? " is-minus" : "") }, Money.format(summary.remain)),
+          h("span", { class: "donut-center-label" }, summary.remain < 0 ? "赤字です" : "黒字です")
+        )
+      : null;
     return h(
       "section",
       { class: "card" },
       title,
       fixedNames.length > 0 ? h("p", { class: "note is-tight" }, `固定費（${fixedNames.join("・")}）も毎月自動で含まれています。`) : null,
-      chartBox.element,
+      balance,
+      h("div", { class: "donut-wrap" }, chartBox.element, center),
       h(
         "ul",
         { class: "plain-list legend-list" },
@@ -72,6 +84,18 @@ document.addEventListener("DOMContentLoaded", () => {
           )
         )
       )
+    );
+  }
+
+  // 収入・支出・差額を横にならべる
+  function balanceRow(summary) {
+    const item = (label, amount, className = "") => h("div", { class: "balance-item " + className }, h("span", { class: "balance-label" }, label), h("span", { class: "balance-value" }, Money.format(amount)));
+    return h(
+      "div",
+      { class: "balance-row" },
+      item("収入", summary.income),
+      item("支出", summary.expense),
+      item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
     );
   }
 

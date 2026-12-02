@@ -1205,3 +1205,87 @@ label {
     transition: none;
   }
 }
+
+/* =========================================
+   内訳：収入・支出・差額と、円グラフのまん中
+   ========================================= */
+.balance-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-box);
+  background: var(--color-chip);
+}
+
+.balance-item.is-diff {
+  background: var(--color-summary);
+}
+
+.balance-item.is-minus {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.balance-label {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.balance-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-strong);
+  overflow-wrap: anywhere;
+}
+
+.balance-item.is-minus .balance-value {
+  color: var(--color-danger);
+}
+
+.donut-wrap {
+  position: relative;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.donut-center-label {
+  font-size: 13px;
+  color: var(--color-sub);
+}
+
+.donut-center-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.donut-center-value.is-minus {
+  color: var(--color-danger);
+}
+
+@media (max-width: 360px) {
+  .balance-value {
+    font-size: 14px;
+  }
+
+  .donut-center-value {
+    font-size: 18px;
+  }
+}
