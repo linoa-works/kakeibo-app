@@ -59,14 +59,15 @@ const APP_CONFIG = {
     { id: "water", name: "水道代", color: "water", use: "fixed", monthly: true },
     { id: "medical", name: "医療", color: "medical", use: "variable" },
     { id: "social", name: "交際費", color: "social", use: "variable" },
-    { id: "entertainment", name: "娯楽費", color: "entertainment", use: "both" },
+    { id: "entertainment", name: "娯楽費", color: "entertainment", use: "variable" },
+    { id: "subscription", name: "サブスク", color: "subscription", use: "fixed" },
     { id: "advanceTransport", name: "立て替え交通費", color: "advance-transport", use: "variable" },
     { id: "advanceFood", name: "立て替え食費", color: "advance-food", use: "variable" },
     { id: "otherExpense", name: "その他", color: "other", use: "variable" },
   ],
 
   // 固定費のカテゴリを出す順番
-  fixedCategoryOrder: ["rent", "commute", "entertainment", "utility", "water"],
+  fixedCategoryOrder: ["rent", "commute", "subscription", "utility", "water"],
 
   // 収入のカテゴリ
   incomeCategories: [
