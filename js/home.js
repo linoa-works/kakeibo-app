@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const summary = Summary.month(ym);
     content.replaceChildren(
       backupReminder(),
-      summaryCard(summary),
+      summaryCard(summary, ym),
       h("a", { class: "primary-button", href: "input.html" }, "＋ 支出・収入を入力する"),
       fixedCard(summary, ym),
       paymentCard(summary),
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   render(initial);
 
   /* ---------- この月の残り ---------- */
-  function summaryCard(summary) {
+  function summaryCard(summary, ym) {
     const isPlus = summary.remain >= 0;
     const status = summary.income === 0 && summary.expense === 0 ? "まだ記録がありません" : isPlus ? "黒字です" : "赤字です";
     return h(
@@ -48,7 +48,9 @@ document.addEventListener("DOMContentLoaded", () => {
         { class: "summary-boxes" },
         h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "収入"), h("span", { class: "summary-box-value" }, Money.format(summary.income))),
         h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "支出"), h("span", { class: "summary-box-value" }, Money.format(summary.expense)))
-      )
+      ),
+      // 黒字のときだけ、黒字分を貯金に入れるボタンを出す（押すと金額が入った状態で貯金画面が開く）
+      summary.remain > 0 ? h("a", { class: "summary-action", href: `savings.html?month=${ym}&surplus=1` }, "黒字分を貯金に入れる ›") : null
     );
   }
 

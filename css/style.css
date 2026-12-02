@@ -1289,3 +1289,35 @@ label {
     font-size: 18px;
   }
 }
+
+/* =========================================
+   黒字分を貯金に入れる
+   ========================================= */
+.summary-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.surplus-notice {
+  margin-bottom: 12px;
+}
+
+.inline-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-strong);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

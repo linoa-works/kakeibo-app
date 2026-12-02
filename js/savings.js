@@ -13,10 +13,22 @@ document.addEventListener("DOMContentLoaded", () => {
   let mode = "add"; // "add"：貯める ／ "withdraw"：取り崩す
   let formDate = DateUtil.today();
   let showAllHistory = false;
+  // ホームの「黒字分を貯金に入れる」から来たときは、その月の黒字の金額を入れておく
+  let surplus = null;
+  if (getParam("surplus") === "1") {
+    const remain = Summary.month(month).remain;
+    if (remain > 0) {
+      surplus = { month, amount: remain };
+      // 日付は、その月の終わり（今月なら今日）
+      formDate = month >= Month.current() ? DateUtil.today() : Month.lastDay(month);
+    }
+    history.replaceState(null, "", `?month=${month}`);
+  }
 
   main.append(
     monthNav(month, (ym) => {
       month = ym;
+      surplus = null;
       render();
     }),
     content
@@ -33,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
       trendBox.draw(Charts.seriesConfig("line", trend.map((row) => Month.shortLabel(row.ym)), trend.map((row) => row.total), "貯金の合計"));
     }
     if (focusId) document.getElementById(focusId)?.focus();
+    if (surplus) document.getElementById("savings-form")?.scrollIntoView({ block: "center" });
   }
 
   /* ---------- 貯まった金額 ---------- */
@@ -86,6 +99,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const memoInput = h("input", { class: "plain-input is-small", id: "savings-memo", type: "text", maxlength: "40", autocomplete: "off", placeholder: mode === "add" ? "例：給料から積立" : "例：旅行に使った" });
     bindAmount(amountInput, amountError);
     dateInput.addEventListener("change", () => (formDate = dateInput.value));
+    if (surplus && mode === "add") {
+      amountInput.value = surplus.amount.toLocaleString("ja-JP");
+      memoInput.value = `${Month.label(surplus.month)}の黒字から`;
+    }
 
     const modeButton = (id, label) =>
       h(
@@ -119,14 +136,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       formDate = dateInput.value;
+      surplus = null;
       toast(mode === "add" ? `貯金に ${Money.format(amount)} を追加しました` : `貯金から ${Money.format(amount)} を取り崩しました`);
       render("savings-amount");
     };
 
     return h(
       "form",
-      { class: "card", novalidate: true, onsubmit: submit },
+      { class: "card", id: "savings-form", novalidate: true, onsubmit: submit },
       h("h2", { class: "card-title" }, "貯金を記録"),
+      surplus && mode === "add" ? surplusNotice() : null,
       h("div", { class: "segmented is-small", role: "radiogroup", "aria-label": "貯めるか取り崩すか" }, modeButton("add", "貯める"), modeButton("withdraw", "取り崩す")),
       h("label", { class: "visually-hidden", for: "savings-amount" }, "金額"),
       h("div", { class: "amount-field is-spaced" }, h("span", { class: "amount-yen", "aria-hidden": "true" }, "¥"), amountInput),
@@ -138,6 +157,21 @@ document.addEventListener("DOMContentLoaded", () => {
         h("div", {}, h("label", { class: "field-label", for: "savings-memo" }, "メモ（任意）"), memoInput)
       ),
       h("button", { class: "primary-button is-compact", type: "submit" }, mode === "add" ? "貯金に追加" : "取り崩しを記録")
+    );
+  }
+
+  // 黒字分の金額が入っていることのお知らせ
+  function surplusNotice() {
+    const already = Savings.all()
+      .filter((item) => item.date.slice(0, 7) === surplus.month)
+      .reduce((sum, item) => sum + item.amount, 0);
+    return h(
+      "p",
+      { class: "notice is-soft surplus-notice" },
+      `${Month.label(surplus.month)}の黒字 ${Money.format(surplus.amount)} が入っています。実際に貯金した金額に直してから「貯金に追加」を押してください。`,
+      already !== 0 ? ` この月はすでに ${Money.format(already)} を貯金に記録しています。` : null,
+      " ",
+      h("button", { class: "inline-button", type: "button", onclick: () => { surplus = null; formDate = DateUtil.today(); render("savings-amount"); } }, "空にする")
     );
   }
 
