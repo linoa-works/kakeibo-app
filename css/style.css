@@ -2417,3 +2417,63 @@ body[data-page="input"] .main {
 body[data-page="input"] .edit-banner {
   margin-top: 0;
 }
+
+/* メニュー：イラストと文字を横にならべる */
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.drawer-icon {
+  width: 28px;
+  height: 28px;
+}
+
+/* カレンダー：NMDの日数（シール・見出し・日数を横に1列） */
+.nmd-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-box);
+  background: var(--color-summary);
+}
+
+.nmd-summary .sticker {
+  width: 46px;
+  height: 46px;
+}
+
+.nmd-summary-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.nmd-summary-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-strong);
+}
+
+.nmd-summary-sub {
+  font-size: 13px;
+  color: var(--color-sub);
+}
+
+.nmd-summary-count {
+  flex-shrink: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.nmd-summary-count span {
+  margin-left: 3px;
+  font-size: 15px;
+}

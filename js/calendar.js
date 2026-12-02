@@ -167,16 +167,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (pastCount === 0) {
       return h("section", { class: "card" }, h("p", { class: "note is-tight" }, "まだ先の月です。この月になると、お金を使わなかった日にシールが貼られます。"));
     }
+    // NMDの日数：シール・見出し・日数を横に1列にならべる
+    const isThisMonth = month === Month.current();
+    const [, mon] = month.split("-").map(Number);
+    const sub = streak >= 2 && isThisMonth ? `今日まで${streak}日つづけてNMD` : "お金を使わなかった日";
     return h(
       "section",
       { class: "card" },
       h(
         "div",
-        { class: "calendar-stats" },
-        h("div", { class: "calendar-stat is-nmd" }, h("span", { class: "balance-label" }, "NMD"), h("span", { class: "balance-value" }, `${nmdCount}日`))
+        { class: "nmd-summary" },
+        StickerArt.element("nmd", "sticker", -6),
+        h("span", { class: "nmd-summary-text" }, h("span", { class: "nmd-summary-title" }, isThisMonth ? "今月のNMD" : `${mon}月のNMD`), h("span", { class: "nmd-summary-sub" }, sub)),
+        h("span", { class: "nmd-summary-count", "aria-label": `${nmdCount}日` }, nmdCount, h("span", {}, "日"))
       ),
-      streak >= 2 && month === Month.current() ? h("p", { class: "calendar-streak" }, `今日まで${streak}日つづけて、NMDです`) : null,
-      h("p", { class: "note" }, "日にちを押すと、その日の内訳が大きく出ます。記録した支出で数え、収入と固定費は入りません。今日より先の日は数えません。")
+      h("p", { class: "note" }, "日にちを押すと、その日の内訳が出ます。")
     );
   }
 
