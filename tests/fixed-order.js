@@ -1,4 +1,4 @@
-// テスト：固定費の順番を変える（tests/run.sh から動かす。架空のデータだけを使う）
+// テスト：固定費の順番を ≡ で変える（tests/run.sh から動かす。架空のデータだけを使う）
 const SHOTS = process.env.SHOTS || require('os').tmpdir();
 const { chromium } = require('playwright');
 const BASE = 'http://localhost:8765/';
@@ -6,7 +6,7 @@ const BASE = 'http://localhost:8765/';
   const browser = await chromium.launch();
   const errors = [], results = [];
   const check = (name, ok, detail = '') => results.push(`${ok ? 'OK ' : 'NG '} ${name} ${detail}`);
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 }, hasTouch: true });
   await ctx.route('https://cdnjs.cloudflare.com/**', r => r.abort());
   await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
   const page = await ctx.newPage();
@@ -25,17 +25,57 @@ const BASE = 'http://localhost:8765/';
   const names = () => page.$$eval('.fixed-row .fixed-name, .fixed-row .line-row > :first-child', els => [...new Set(els.map(e => e.closest('.fixed-row')))].map(li => li.querySelector('.line-row > :first-child').innerText.split('\n')[0].trim()));
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('kakeibo.fixedCosts')).map(i => i.id));
 
-  await page.goto(BASE + 'fixed-costs.html?month=2026-12');
-  check('最初の順番', JSON.stringify(await names()) === JSON.stringify(['家賃', '定期代', 'YouTube premium']), JSON.stringify(await names()));
-  check('いちばん上の↑は押せない', await page.isDisabled('[aria-label="「家賃」を1つ上へ"]'));
-  check('いちばん下の↓は押せない', await page.isDisabled('[aria-label="「YouTube premium」を1つ下へ"]'));
+  // ≡ をつかんで、toName の行の場所まで動かす（マウス）
+  const drag = async (name, toName) => {
+    const hb = await page.locator(`.fixed-row:has-text("${name}") .drag-handle`).boundingBox();
+    const tb = await page.locator(`.fixed-row:has-text("${toName}") .drag-handle`).boundingBox(); // 相手の≡の位置まで動かす
+    const x = hb.x + hb.width / 2, y = hb.y + hb.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x, tb.y + tb.height / 2 + (tb.y > hb.y ? 10 : -10), { steps: 12 });
+    await page.mouse.up();
+    await page.waitForTimeout(50);
+  };
+  const order = async (want, label) => check(label, JSON.stringify(await names()) === JSON.stringify(want), JSON.stringify(await names()));
 
-  await page.click('[aria-label="「YouTube premium」を1つ上へ"]');
-  await page.click('[aria-label="「YouTube premium」を1つ上へ"]');
-  check('2回上へ', JSON.stringify(await names()) === JSON.stringify(['YouTube premium', '家賃', '定期代']), JSON.stringify(await names()));
+  await page.goto(BASE + 'fixed-costs.html?month=2026-12');
+  await order(['家賃', '定期代', 'YouTube premium'], '最初の順番');
+  check('≡ が3つ', (await page.$$('.drag-handle')).length === 3);
+
+  await drag('YouTube premium', '家賃');
+  await order(['YouTube premium', '家賃', '定期代'], 'いちばん上へ動かす');
   check('ほかの月だけの固定費の位置はそのまま', (await stored())[1] === 'old', JSON.stringify(await stored()));
-  await page.click('[aria-label="「家賃」を1つ下へ"]');
-  check('下へ', JSON.stringify(await names()) === JSON.stringify(['YouTube premium', '定期代', '家賃']), JSON.stringify(await names()));
+  await drag('家賃', '定期代');
+  await order(['YouTube premium', '定期代', '家賃'], '1つ下へ動かす');
+
+  // 少しだけ動かしたときは、順番はそのまま
+  const hb = await page.locator('.fixed-row:has-text("定期代") .drag-handle').boundingBox();
+  await page.mouse.move(hb.x + 10, hb.y + 10); await page.mouse.down(); await page.mouse.move(hb.x + 10, hb.y + 30, { steps: 3 }); await page.mouse.up();
+  await order(['YouTube premium', '定期代', '家賃'], '少し動かしただけなら変わらない');
+  check('はなしたら行が元の位置にもどる', await page.$$eval('.fixed-row', els => els.every(e => !e.style.transform && !e.classList.contains('is-dragging'))));
+
+  // キーボード：≡ を選んで ↑ ↓
+  await page.focus('.fixed-row:has-text("家賃") .drag-handle');
+  await page.keyboard.press('ArrowUp');
+  await order(['YouTube premium', '家賃', '定期代'], 'キーボードで上へ');
+  check('キーボードで動かしたあとも≡を選んだまま', await page.evaluate(() => document.activeElement.closest('.fixed-row')?.innerText.includes('家賃')));
+  await page.keyboard.press('ArrowDown');
+  await order(['YouTube premium', '定期代', '家賃'], 'キーボードで下へ');
+
+  // 指で動かす（スマホ）
+  const cdp = await ctx.newCDPSession(page);
+  const touchDrag = async (name, toName) => {
+    const h1 = await page.locator(`.fixed-row:has-text("${name}") .drag-handle`).boundingBox();
+    const t1 = await page.locator(`.fixed-row:has-text("${toName}") .drag-handle`).boundingBox();
+    const x = h1.x + h1.width / 2, y0 = h1.y + h1.height / 2, y1 = t1.y + t1.height / 2 + (t1.y > h1.y ? 10 : -10);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+    for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (y1 - y0) * i / 12 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(50);
+  };
+  await touchDrag('家賃', 'YouTube premium');
+  await order(['家賃', 'YouTube premium', '定期代'], '指で上へ');
+  await touchDrag('家賃', '定期代');
+  await order(['YouTube premium', '定期代', '家賃'], '指で下へ');
 
   // ホームも同じ順番
   await page.goto(BASE + 'index.html?month=2026-12');
@@ -55,7 +95,7 @@ const BASE = 'http://localhost:8765/';
   // 1つだけのときはボタンを出さない
   await page.evaluate(() => localStorage.setItem('kakeibo.fixedCosts', JSON.stringify([{ id: 'a', name: '家賃', amount: 1, categoryId: 'rent', from: '2026-12', until: null, payment: 'bank' }])));
   await page.goto(BASE + 'fixed-costs.html?month=2026-12');
-  check('1つだけならボタンなし', (await page.$$('.order-button')).length === 0);
+  check('1つだけなら≡なし', (await page.$$('.drag-handle')).length === 0);
 
   await page.evaluate(() => localStorage.setItem('kakeibo.fixedCosts', JSON.stringify(['家賃', '定期代', 'YouTube premium', '水道代'].map((name, i) => ({ id: 'z' + i, name, amount: 1000 * (i + 1), categoryId: 'rent', from: '2026-12', until: null, payment: 'bank' })))));
   for (const w of [390, 768, 1280]) {

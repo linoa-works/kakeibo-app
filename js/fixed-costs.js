@@ -47,11 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
               const category = Categories.find("expense", item.categoryId);
               return h(
                 "li",
-                { class: "fixed-row" },
+                { class: "fixed-row", "data-id": item.id },
                 h(
                   "div",
                   { class: "fixed-head" },
-                  list.length > 1 ? orderButtons(item, index, list.length) : null,
+                  list.length > 1 ? dragHandle(item, index, list.length) : null,
                   h("div", { class: "line-row" }, fixedCostName(item), monthAmount(item))
                 ),
                 h(
@@ -72,23 +72,106 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // 順番を変えるボタン（↑ と ↓）。いちばん上・いちばん下では押せない
-  function orderButtons(item, index, count) {
-    const button = (step, disabled) =>
-      h(
-        "button",
-        { class: "order-button", type: "button", disabled, "data-move": `${item.id}:${step}`, "aria-label": `「${item.name}」を1つ${step < 0 ? "上" : "下"}へ`, onclick: () => move(item, step) },
-        step < 0 ? "↑" : "↓"
-      );
-    return h("span", { class: "order-buttons" }, button(-1, index === 0), button(1, index === count - 1));
+  /* ---------- 順番を変える（≡ のつまみ） ----------
+     ≡ を押したまま上下に動かして、はなした場所に入れる（指でもマウスでもOK）。
+     キーボードでは、≡ を選んで ↑ ↓ キーで1つずつ動かせる。 */
+  function dragHandle(item, index, count) {
+    return h(
+      "button",
+      {
+        class: "drag-handle",
+        type: "button",
+        "aria-label": `「${item.name}」の順番を変える（${count}件中${index + 1}番目。上下の矢印キーで動かせます）`,
+        onpointerdown: (event) => startDrag(event, item),
+        onkeydown: (event) => {
+          const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+          if (step === 0) return;
+          event.preventDefault();
+          if (index + step < 0 || index + step >= count) return;
+          moveTo(item, index + step, true);
+        },
+        // 押しただけで動かさないときに、ページが動いたりしないようにする
+        onclick: (event) => event.preventDefault(),
+      },
+      "≡"
+    );
   }
 
-  function move(item, step) {
-    if (!FixedCosts.move(item.id, month, step)) return notify("保存できませんでした");
+  function moveTo(item, to, keepFocus = false) {
+    if (!FixedCosts.moveTo(item.id, month, to)) return notify("保存できませんでした");
     render();
-    // 動かした固定費の同じボタンに合わせて、続けて押せるようにする（端まで来たら合わせない）
-    const again = content.querySelector(`[data-move="${item.id}:${step}"]`);
-    if (again && !again.disabled) again.focus();
+    if (keepFocus) content.querySelector(`.fixed-row[data-id="${item.id}"] .drag-handle`)?.focus();
+  }
+
+  function startDrag(event, item) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const row = handle.closest(".fixed-row");
+    const rows = [...row.parentElement.children];
+    const from = rows.indexOf(row);
+    // はじめの位置（ページ全体での位置）を覚えておく
+    const tops = rows.map((li) => li.getBoundingClientRect().top + window.scrollY);
+    const heights = rows.map((li) => li.getBoundingClientRect().height);
+    const startY = event.clientY + window.scrollY;
+    let pointerY = event.clientY;
+    let to = from;
+    let scrollTimer = null;
+
+    handle.setPointerCapture(event.pointerId);
+    row.classList.add("is-dragging");
+    rows.forEach((li) => li !== row && li.classList.add("is-shifting"));
+
+    const update = () => {
+      const dy = pointerY + window.scrollY - startY;
+      row.style.transform = `translateY(${dy}px)`;
+      // 動かしている行のまん中が、ほかの行のまん中をこえたら入れかわる
+      const middle = tops[from] + heights[from] / 2 + dy;
+      to = from;
+      rows.forEach((li, i) => {
+        if (i < from && middle < tops[i] + heights[i] / 2) to = Math.min(to, i);
+        if (i > from && middle > tops[i] + heights[i] / 2) to = Math.max(to, i);
+      });
+      rows.forEach((li, i) => {
+        if (li === row) return;
+        let shift = 0;
+        if (from < to && i > from && i <= to) shift = -heights[from];
+        if (to < from && i >= to && i < from) shift = heights[from];
+        li.style.transform = shift ? `translateY(${shift}px)` : "";
+      });
+    };
+
+    // 画面の上下のはしに近づいたら、ゆっくり画面を動かす（下はタブがあるので広めに）
+    const autoScroll = () => {
+      const edge = pointerY < 80 ? -1 : pointerY > window.innerHeight - 140 ? 1 : 0;
+      if (edge !== 0) {
+        window.scrollBy(0, edge * 8);
+        update();
+      }
+      scrollTimer = requestAnimationFrame(autoScroll);
+    };
+    scrollTimer = requestAnimationFrame(autoScroll);
+
+    const onMove = (moveEvent) => {
+      pointerY = moveEvent.clientY;
+      update();
+    };
+    const finish = (save) => {
+      cancelAnimationFrame(scrollTimer);
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onCancel);
+      rows.forEach((li) => {
+        li.style.transform = "";
+        li.classList.remove("is-dragging", "is-shifting");
+      });
+      if (save && to !== from) moveTo(item, to);
+    };
+    const onUp = () => finish(true);
+    const onCancel = () => finish(false);
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
   }
 
   // 金額。毎月金額が変わるものは、押すとこの月の金額を入れられる

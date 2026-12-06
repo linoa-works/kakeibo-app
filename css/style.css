@@ -1007,35 +1007,51 @@ label {
   min-width: 0;
 }
 
-.order-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.drag-handle {
   flex-shrink: 0;
-}
-
-.order-button {
-  width: 32px;
-  height: 28px;
+  width: 36px;
+  height: 44px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-chip);
-  color: var(--color-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-sub);
   font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 24px;
   line-height: 1;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none; /* 指で動かすときに、画面がいっしょに動かないように */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.order-button:disabled {
-  color: var(--color-placeholder);
-  cursor: default;
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+/* 動かしている行は、少し浮かせる */
+.fixed-row.is-dragging {
+  position: relative;
+  z-index: 2;
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* よけるほかの行は、なめらかに動かす */
+.fixed-row.is-shifting {
+  transition: transform 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fixed-row.is-shifting {
+    transition: none;
+  }
 }
 
 .fixed-head + .fixed-meta {
-  padding-left: 42px;
+  padding-left: 46px;
 }
 
 .fixed-meta {

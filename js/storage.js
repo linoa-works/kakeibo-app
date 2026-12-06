@@ -160,18 +160,20 @@ const FixedCosts = {
     return AppStorage.save("fixedCosts", list);
   },
 
-  // ym の月の固定費の中で、順番を1つ上（step = -1）か下（step = 1）に動かす
+  // ym の月の固定費の中で、id の固定費を to 番目（0 から数える）に動かす
   // 並び順は保存している順番そのもの。ほかの月にしかない固定費の位置は変えない
   // （金額は変わらないので、控えは取らない）
-  move(id, ym, step) {
+  moveTo(id, ym, to) {
     const list = this.all();
     const slots = list.map((item, index) => index).filter((index) => list[index].from <= ym && (list[index].until === null || ym <= list[index].until));
-    const pos = slots.findIndex((index) => list[index].id === id);
-    const target = pos + step;
-    if (pos < 0 || target < 0 || target >= slots.length) return false;
-    const a = slots[pos];
-    const b = slots[target];
-    [list[a], list[b]] = [list[b], list[a]];
+    const active = slots.map((index) => list[index]);
+    const from = active.findIndex((item) => item.id === id);
+    if (from < 0 || to < 0 || to >= active.length) return false;
+    if (from === to) return true;
+    const [moving] = active.splice(from, 1);
+    active.splice(to, 0, moving);
+    // この月の固定費が入っていた場所に、新しい順番で入れなおす
+    slots.forEach((slot, i) => (list[slot] = active[i]));
     return AppStorage.save("fixedCosts", list);
   },
 
