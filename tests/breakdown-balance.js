@@ -28,7 +28,7 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   });
   await p.goto('http://localhost:8765/breakdown.html?month=2026-12'); await p.waitForTimeout(500);
   const vals = await p.$$eval('.balance-value', e => e.map(x => x.textContent));
-  check('12月 収入/支出/差額', vals.join(' ') === '¥282,390 ¥112,298 ¥88,844 ¥23,454 ¥170,092', vals.join(' '));
+  check('12月 収入/支出/差額', vals.join(' ') === '¥282,390 ¥112,298 ¥170,092', vals.join(' '));
   check('12月 真ん中', (await p.textContent('.donut-center-value')) === '¥170,092');
   // 元データから別に計算
   const indep = await p.evaluate(() => {
@@ -40,11 +40,11 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   await p.screenshot({ path: SHOTS + '/b-plus.png' });
   await p.click('[aria-label="前の月"]'); await p.waitForTimeout(400);
   const v11 = await p.$$eval('.balance-value', e => e.map(x => x.textContent));
-  check('11月 赤字', v11.join(' ') === '¥50,000 ¥69,344 ¥69,344 ¥0 −¥19,344' && (await p.textContent('.donut-center')).includes('赤字'), v11.join(' '));
+  check('11月 赤字', v11.join(' ') === '¥50,000 ¥69,344 −¥19,344' && (await p.textContent('.donut-center')).includes('赤字'), v11.join(' '));
   check('11月 真ん中は赤', await p.$eval('.donut-center-value', e => e.classList.contains('is-minus')));
   await p.screenshot({ path: SHOTS + '/b-minus.png' });
   await p.click('[aria-label="前の月"]'); await p.waitForTimeout(300);
-  check('10月 記録なし', (await p.$$('.balance-item')).length === 5 && (await p.textContent('main')).includes('支出はまだありません'));
+  check('10月 記録なし', (await p.$$('.balance-item')).length === 3 && (await p.textContent('main')).includes('支出はまだありません'));
   for (const w of [360, 390, 768, 1280]) {
     await p.setViewportSize({ width: w, height: 900 });
     await p.goto('http://localhost:8765/breakdown.html?month=2026-12'); await p.waitForTimeout(300);
