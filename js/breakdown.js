@@ -89,12 +89,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 収入・支出・差額を横にならべる
   function balanceRow(summary) {
-    const item = (label, amount, className = "") => h("div", { class: "balance-item " + className }, h("span", { class: "balance-label" }, label), h("span", { class: "balance-value" }, Money.format(amount)));
+    const item = (label, amount, className = "", extra = null) => h("div", { class: "balance-item " + className }, h("span", { class: "balance-label" }, label), h("span", { class: "balance-value" }, Money.format(amount)), extra);
     return h(
       "div",
       { class: "balance-row" },
       item("収入", summary.income),
-      item("支出", summary.expense),
+      item("支出", summary.expense, "", expenseSplit(summary)),
       item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
     );
   }

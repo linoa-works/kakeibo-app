@@ -136,6 +136,16 @@ function paymentList(summary, withMeter) {
   return h("ul", { class: "plain-list" }, rows);
 }
 
+// 支出の内わけ（固定支出・変動支出）。ホームと内訳の「支出」の箱の中に出す
+function expenseSplit(summary) {
+  return h(
+    "span",
+    { class: "expense-split" },
+    h("span", {}, "固定 ", h("b", {}, Money.format(summary.fixedTotal))),
+    h("span", {}, "変動 ", h("b", {}, Money.format(summary.variableExpense)))
+  );
+}
+
 /* ---------- 上の帯・下のタブ・メニューを差し込む ---------- */
 const NAV_ITEMS = [
   { page: "home", href: "index.html", label: "ホーム", icon: "home" },

@@ -12,9 +12,6 @@ const APP_CONFIG = {
   // 1回に入力できる金額の上限（円）
   maxAmount: 99999999,
 
-  // ホームの「最近の記録」で最初に見せる件数
-  recentCount: 10,
-
   // この日数バックアップを書き出していないと、ホームでお知らせする
   backupReminderDays: 30,
 

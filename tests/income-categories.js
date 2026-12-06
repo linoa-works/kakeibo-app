@@ -34,8 +34,10 @@ const BASE = 'http://localhost:8765/';
   const recs = await p.evaluate(() => JSON.parse(localStorage.getItem('kakeibo.records')));
   check('DOSAと立替+歩合で記録', recs.some(r => r.categoryId === 'dosa' && r.amount === 34890) && recs.some(r => r.categoryId === 'advanceCommission' && r.amount === 67695));
   // 前の賞与の記録は、名前つきで表示され、修正しても賞与のまま
+  await p.goto(BASE + 'calendar.html?month=2026-12');
+  await p.click('.cal-cell[data-date="2026-12-01"]');
+  check('賞与の記録の表示（カレンダーのシート）', (await p.textContent('.day-sheet-body')).includes('賞与'));
   await p.goto(BASE + 'index.html?month=2026-12');
-  check('賞与の記録の表示', (await p.textContent('.record-list')).includes('賞与'));
   check('残り = 300000+34890+67695', (await p.textContent('.summary-value')) === '¥402,585', await p.textContent('.summary-value'));
   await p.goto(BASE + 'input.html?id=b1');
   check('修正中は賞与が選ばれている', (await p.textContent('#categories .chip.is-selected')).includes('賞与'));

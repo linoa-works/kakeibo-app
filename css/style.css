@@ -2477,3 +2477,18 @@ body[data-page="input"] .edit-banner {
   margin-left: 3px;
   font-size: 15px;
 }
+
+/* 支出の内わけ（固定・変動） */
+.expense-split {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-sub);
+}
+
+.expense-split b {
+  font-weight: 700;
+  color: var(--color-text);
+}

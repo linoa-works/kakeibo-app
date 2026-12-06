@@ -194,21 +194,26 @@ document.addEventListener("DOMContentLoaded", () => {
     sheetTitle.textContent = `${m}月${d}日（${weekday}${holiday ? "・" + holiday : ""}）`;
 
     const parts = [];
-    if (selected > today) {
+    // その日の記録（支出と収入）。先の日づけで入れた記録も、ここから直せるようにする
+    const dayRecords = Records.inMonth(selected.slice(0, 7)).filter((r) => r.date === selected);
+    const list = Summary.sortNewest(dayRecords.filter((r) => r.type === "expense"));
+    const incomes = Summary.sortNewest(dayRecords.filter((r) => r.type === "income"));
+    if (list.length > 0) {
+      const total = list.reduce((sum, r) => sum + r.amount, 0);
+      parts.push(
+        h("div", { class: "day-sheet-total" }, h("span", { class: "balance-label" }, "この日の支出"), h("span", { class: "day-sheet-amount" }, Money.format(total)), h("span", { class: "note is-tight" }, `${list.length}件`)),
+        h("div", { class: "record-list" }, list.map(recordRow))
+      );
+    } else if (selected > today) {
       parts.push(h("p", { class: "day-sheet-lead" }, "まだ先の日です。"), h("p", { class: "note" }, "この日になって、お金を使わなかったら、シールが貼られます。"));
     } else {
-      const list = Summary.sortNewest(Records.inMonth(selected.slice(0, 7)).filter((r) => r.type === "expense" && r.date === selected));
-      if (list.length > 0) {
-        const total = list.reduce((sum, r) => sum + r.amount, 0);
-        parts.push(
-          h("div", { class: "day-sheet-total" }, h("span", { class: "balance-label" }, "この日の支出"), h("span", { class: "day-sheet-amount" }, Money.format(total)), h("span", { class: "note is-tight" }, `${list.length}件`)),
-          h("div", { class: "record-list" }, list.map(recordRow)),
-          h("p", { class: "note" }, "記録を押すと、修正・削除ができます。")
-        );
-      } else {
-        parts.push(...nmdParts());
-      }
+      parts.push(...nmdParts());
     }
+    // 収入はNMDの数え方には入れないが、ここで見たり直したりできる
+    if (incomes.length > 0) {
+      parts.push(h("h3", { class: "card-subtitle" }, "この日の収入"), h("div", { class: "record-list" }, incomes.map(recordRow)));
+    }
+    if (list.length > 0 || incomes.length > 0) parts.push(h("p", { class: "note" }, "記録を押すと、修正・削除ができます。"));
     sheetBody.replaceChildren(...parts);
     // 中身も、上から順にふわっと出す
     if (!prefersReducedMotion()) {

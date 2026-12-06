@@ -5,7 +5,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const main = document.getElementById("home");
   const content = h("div", { class: "stack" });
-  let showAll = false;
 
   const render = (ym) => {
     const summary = Summary.month(ym);
@@ -17,20 +16,13 @@ document.addEventListener("DOMContentLoaded", () => {
       fixedCard(summary, ym),
       paymentCard(summary),
       savingsCard(),
-      recentCard(summary, () => {
-        showAll = true;
-        render(ym);
-      }),
     ];
     content.replaceChildren(...parts.filter(Boolean));
   };
 
   const initial = monthFromParam();
   main.append(
-    monthNav(initial, (ym) => {
-      showAll = false;
-      render(ym);
-    }),
+    monthNav(initial, (ym) => render(ym)),
     content
   );
   render(initial);
@@ -49,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "div",
         { class: "summary-boxes" },
         h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "収入"), h("span", { class: "summary-box-value" }, Money.format(summary.income))),
-        h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "支出"), h("span", { class: "summary-box-value" }, Money.format(summary.expense)))
+        h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "支出"), h("span", { class: "summary-box-value" }, Money.format(summary.expense)), expenseSplit(summary))
       ),
       // 黒字のときだけ、黒字分を貯金に入れるボタンを出す（押すと金額が入った状態で貯金画面が開く）
       summary.remain > 0 ? h("a", { class: "summary-action", href: `savings.html?month=${ym}&surplus=1` }, "黒字分を貯金に入れる ›") : null
@@ -122,23 +114,6 @@ document.addEventListener("DOMContentLoaded", () => {
       { class: "card savings-link", href: "savings.html" },
       icon("moneyBag", "money-bag"),
       h("span", { class: "savings-body" }, h("span", { class: "savings-head" }, h("span", { class: "card-title" }, "貯金"), h("span", { class: "more-link" }, "詳しく見る ›")), h("span", { class: "savings-text" }, text))
-    );
-  }
-
-  /* ---------- 最近の記録 ---------- */
-  function recentCard(summary, onShowAll) {
-    const sorted = Summary.sortNewest(summary.records);
-    const limit = APP_CONFIG.recentCount;
-    const shown = showAll ? sorted : sorted.slice(0, limit);
-    return h(
-      "section",
-      { class: "card" },
-      h("h2", { class: "card-title" }, "最近の記録"),
-      sorted.length === 0
-        ? h("p", { class: "note" }, "この月の記録はまだありません。「＋ 支出・収入を入力する」から記録しましょう。")
-        : h("div", { class: "record-list" }, shown.map(recordRow)),
-      sorted.length > shown.length ? h("button", { class: "text-button", type: "button", onclick: onShowAll }, `残り${sorted.length - shown.length}件も見る`) : null,
-      sorted.length > 0 ? h("p", { class: "note" }, "記録を押すと、修正・削除ができます。") : null
     );
   }
 
