@@ -5,7 +5,7 @@
 const APP_CONFIG = {
   appName: "家計簿",
   // アプリの版。main に入れて公開するたびに上げる（上がると、開いたときに自動の控えを取る）
-  version: "1.15.0",
+  version: "1.16.0",
   // アプリ名の下に出す、小さな英字
   appSubtitle: "money diary",
 
