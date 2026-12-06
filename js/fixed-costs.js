@@ -43,12 +43,17 @@ document.addEventListener("DOMContentLoaded", () => {
         : h(
             "ul",
             { class: "plain-list" },
-            list.map((item) => {
+            list.map((item, index) => {
               const category = Categories.find("expense", item.categoryId);
               return h(
                 "li",
                 { class: "fixed-row" },
-                h("div", { class: "line-row" }, fixedCostName(item), monthAmount(item)),
+                h(
+                  "div",
+                  { class: "fixed-head" },
+                  list.length > 1 ? orderButtons(item, index, list.length) : null,
+                  h("div", { class: "line-row" }, fixedCostName(item), monthAmount(item))
+                ),
                 h(
                   "div",
                   { class: "fixed-meta" },
@@ -65,6 +70,25 @@ document.addEventListener("DOMContentLoaded", () => {
           ),
       list.length > 0 ? h("div", { class: "line-row is-total" }, h("span", {}, "固定費合計"), h("span", { class: "line-value" }, Money.format(total))) : null
     );
+  }
+
+  // 順番を変えるボタン（↑ と ↓）。いちばん上・いちばん下では押せない
+  function orderButtons(item, index, count) {
+    const button = (step, disabled) =>
+      h(
+        "button",
+        { class: "order-button", type: "button", disabled, "data-move": `${item.id}:${step}`, "aria-label": `「${item.name}」を1つ${step < 0 ? "上" : "下"}へ`, onclick: () => move(item, step) },
+        step < 0 ? "↑" : "↓"
+      );
+    return h("span", { class: "order-buttons" }, button(-1, index === 0), button(1, index === count - 1));
+  }
+
+  function move(item, step) {
+    if (!FixedCosts.move(item.id, month, step)) return notify("保存できませんでした");
+    render();
+    // 動かした固定費の同じボタンに合わせて、続けて押せるようにする（端まで来たら合わせない）
+    const again = content.querySelector(`[data-move="${item.id}:${step}"]`);
+    if (again && !again.disabled) again.focus();
   }
 
   // 金額。毎月金額が変わるものは、押すとこの月の金額を入れられる

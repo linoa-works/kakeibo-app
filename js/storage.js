@@ -153,9 +153,25 @@ const FixedCosts = {
       list[index] = { ...old, ...changes };
     } else {
       // 前の月までで終わりにして、この月からの新しい内容を足す
+      // 新しい内容は、前の内容のすぐ後ろに入れる（並び順が変わらないように）
       list[index] = { ...old, until: Month.prev(ym) };
-      list.push({ ...old, ...changes, id: newId(), from: ym, until: old.until });
+      list.splice(index + 1, 0, { ...old, ...changes, id: newId(), from: ym, until: old.until });
     }
+    return AppStorage.save("fixedCosts", list);
+  },
+
+  // ym の月の固定費の中で、順番を1つ上（step = -1）か下（step = 1）に動かす
+  // 並び順は保存している順番そのもの。ほかの月にしかない固定費の位置は変えない
+  // （金額は変わらないので、控えは取らない）
+  move(id, ym, step) {
+    const list = this.all();
+    const slots = list.map((item, index) => index).filter((index) => list[index].from <= ym && (list[index].until === null || ym <= list[index].until));
+    const pos = slots.findIndex((index) => list[index].id === id);
+    const target = pos + step;
+    if (pos < 0 || target < 0 || target >= slots.length) return false;
+    const a = slots[pos];
+    const b = slots[target];
+    [list[a], list[b]] = [list[b], list[a]];
     return AppStorage.save("fixedCosts", list);
   },
 

@@ -995,6 +995,49 @@ label {
   border-bottom: none;
 }
 
+/* 名前・金額の左に ↑↓ のボタンを置く */
+.fixed-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fixed-head .line-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.order-button {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  color: var(--color-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.order-button:disabled {
+  color: var(--color-placeholder);
+  cursor: default;
+}
+
+.fixed-head + .fixed-meta {
+  padding-left: 42px;
+}
+
 .fixed-meta {
   display: flex;
   align-items: center;
