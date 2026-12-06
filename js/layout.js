@@ -146,6 +146,20 @@ function expenseSplit(summary) {
   );
 }
 
+// 収入の内わけ（カテゴリごと。その月にあるものだけ、多い順）。ホームと内訳の「収入」の箱の中に出す
+function incomeSplit(summary) {
+  const totals = new Map();
+  summary.records.filter((r) => r.type === "income").forEach((r) => totals.set(r.categoryId, (totals.get(r.categoryId) || 0) + r.amount));
+  if (totals.size === 0) return null;
+  return h(
+    "span",
+    { class: "expense-split" },
+    [...totals.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, amount]) => h("span", {}, Categories.find("income", id).name + " ", h("b", {}, Money.format(amount))))
+  );
+}
+
 /* ---------- 上の帯・下のタブ・メニューを差し込む ---------- */
 const NAV_ITEMS = [
   { page: "home", href: "index.html", label: "ホーム", icon: "home" },

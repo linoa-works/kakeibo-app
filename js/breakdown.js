@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return h(
       "div",
       { class: "balance-row" },
-      item("収入", summary.income),
+      item("収入", summary.income, "", incomeSplit(summary)),
       item("支出", summary.expense, "", expenseSplit(summary)),
       item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
     );

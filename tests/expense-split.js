@@ -23,11 +23,13 @@ const BASE = 'http://localhost:8765/';
   await p.goto(BASE + 'index.html?month=2026-12');
   const box = (await p.textContent('.summary-boxes')).replace(/\s+/g, '');
   check('ホームの支出に固定・変動', box.includes('¥71,344') && box.includes('固定¥69,344') && box.includes('変動¥2,000'), box);
+  check('収入の内わけ（多い順）', box.includes('給料¥200,000') && box.includes('DOSA¥30,000') && box.indexOf('給料') < box.indexOf('DOSA'), box);
   check('最近の記録がない', !(await p.textContent('main')).includes('最近の記録'));
   await p.locator('.summary-card').screenshot({ path: SHOTS + '/split-home.png' });
   // 内訳
   await p.goto(BASE + 'breakdown.html?month=2026-12');
   const bal = (await p.textContent('.balance-row')).replace(/\s+/g, '');
+  check('内訳の収入の内わけ', bal.includes('給料¥200,000') && bal.includes('DOSA¥30,000'), bal);
   check('内訳の支出に固定・変動', bal.includes('固定¥69,344') && bal.includes('変動¥2,000'), bal);
   await p.locator('.balance-row').screenshot({ path: SHOTS + '/split-breakdown.png' });
   // カレンダーのシート：支出と収入
