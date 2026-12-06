@@ -57,8 +57,8 @@
   --cat-subscription: #d6c8f2;
   --cat-souvenir: #ecb9a3;
   --cat-invest: #dccba8;
-  --split-fixed: #9fbfe6;          /* 内わけ「固定」の色 */
-  --split-variable: #f0a9b8;       /* 内わけ「変動」の色 */
+  --split-fixed: #f0d27a;          /* 内わけ「固定」の色（淡い黄色） */
+  --split-variable: #e4a3b0;       /* 内わけ「変動」の色（ローズ） */
   --cat-other: #e6e8ee;
 
   /* カレンダーの色 */
