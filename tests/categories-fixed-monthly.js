@@ -48,7 +48,8 @@ const BASE = 'http://localhost:8765/';
   // 固定費のカテゴリ
   await p.goto(BASE + 'fixed-costs.html?month=2026-12');
   const opts = await p.$$eval('#fixed-category option', e => e.map(x => x.textContent));
-  check('固定費は5つだけ、この順番', opts.join(' ') === '家賃 定期代 光熱費 水道代 サブスク', opts.join(' '));
+  check('固定費は6つだけ、この順番', opts.join(' ') === '家賃 定期代 光熱費 水道代 投資 サブスク', opts.join(' '));
+  check('変動費にお土産、固定費にはない', !opts.includes('お土産') && (await p.evaluate(() => Categories.choices('expense', 'variable').some((c) => c.name === 'お土産'))));
   check('家賃を選ぶと毎月入力はオフ', !(await p.isChecked('#fixed-monthly')));
   await p.selectOption('#fixed-category', { label: '光熱費' });
   check('光熱費を選ぶと毎月入力がオン', await p.isChecked('#fixed-monthly'));

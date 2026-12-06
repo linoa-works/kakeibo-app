@@ -138,12 +138,10 @@ function paymentList(summary, withMeter) {
 
 // 支出の内わけ（固定支出・変動支出）。ホームと内訳の「支出」の箱の中に出す
 function expenseSplit(summary) {
-  return h(
-    "span",
-    { class: "expense-split" },
-    h("span", {}, "固定 ", h("b", {}, Money.format(summary.fixedTotal))),
-    h("span", {}, "変動 ", h("b", {}, Money.format(summary.variableExpense)))
-  );
+  return splitLines([
+    { name: "固定", amount: summary.fixedTotal, color: "var(--split-fixed)" },
+    { name: "変動", amount: summary.variableExpense, color: "var(--split-variable)" },
+  ]);
 }
 
 // 収入の内わけ（カテゴリごと。その月にあるものだけ、多い順）。ホームと内訳の「収入」の箱の中に出す
@@ -151,12 +149,22 @@ function incomeSplit(summary) {
   const totals = new Map();
   summary.records.filter((r) => r.type === "income").forEach((r) => totals.set(r.categoryId, (totals.get(r.categoryId) || 0) + r.amount));
   if (totals.size === 0) return null;
+  return splitLines(
+    [...totals.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, amount]) => {
+        const category = Categories.find("income", id);
+        return { name: category.name, amount, color: `var(--cat-${category.color})` };
+      })
+  );
+}
+
+// 内わけの行（名前は色つき、¥の位置は縦にそろえる）
+function splitLines(rows) {
   return h(
     "span",
     { class: "expense-split" },
-    [...totals.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .map(([id, amount]) => h("span", {}, Categories.find("income", id).name + " ", h("b", {}, Money.format(amount))))
+    rows.map((row) => [h("span", { class: "split-name", style: { "--split-color": row.color } }, row.name), h("b", {}, Money.format(row.amount))]).flat()
   );
 }
 

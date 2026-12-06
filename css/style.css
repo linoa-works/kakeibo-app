@@ -48,13 +48,17 @@
   --cat-advance-food: #f8dde1;
   --cat-salary: #bfe0c8;
   --cat-bonus: #f3dc8e;
-  --cat-dosa: #a9d8c8;
+  --cat-dosa: #a9c4ee;
   --cat-advance-commission: #f4cba0;
   --cat-side: #c4def0;
   --cat-extra: #f7d3b5;
   --cat-water: #9cc8ec;
   --cat-entertainment: #e8bde3;
   --cat-subscription: #d6c8f2;
+  --cat-souvenir: #ecb9a3;
+  --cat-invest: #dccba8;
+  --split-fixed: #9fbfe6;          /* 内わけ「固定」の色 */
+  --split-variable: #f0a9b8;       /* 内わけ「変動」の色 */
   --cat-other: #e6e8ee;
 
   /* カレンダーの色 */
@@ -2480,12 +2484,20 @@ body[data-page="input"] .edit-banner {
 
 /* 支出の内わけ（固定・変動） */
 .expense-split {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 8px;
+  align-items: baseline;
   margin-top: 4px;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--color-sub);
+}
+
+/* 内わけの名前：カテゴリの色を、読みやすいように少し濃くして使う */
+.split-name {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--split-color) 62%, var(--color-strong));
 }
 
 .expense-split b {
