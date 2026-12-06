@@ -41,7 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "div",
         { class: "summary-boxes" },
         h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "収入"), h("span", { class: "summary-box-value" }, Money.format(summary.income))),
-        h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "支出"), h("span", { class: "summary-box-value" }, Money.format(summary.expense)), expenseSplit(summary))
+        h("div", { class: "summary-box" }, h("span", { class: "summary-box-label" }, "支出"), h("span", { class: "summary-box-value" }, Money.format(summary.expense))),
+        ...expenseSplitBoxes(summary, "summary-box", "summary-box-label", "summary-box-value")
       ),
       // 黒字のときだけ、黒字分を貯金に入れるボタンを出す（押すと金額が入った状態で貯金画面が開く）
       summary.remain > 0 ? h("a", { class: "summary-action", href: `savings.html?month=${ym}&surplus=1` }, "黒字分を貯金に入れる ›") : null

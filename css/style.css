@@ -1270,7 +1270,7 @@ label {
    ========================================= */
 .balance-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 6px 0 4px;
 }
@@ -1697,18 +1697,13 @@ label {
   white-space: nowrap;
 }
 
-@media (max-width: 400px) {
-  .balance-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .balance-item.is-diff,
-  .balance-item.is-minus {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: space-between;
-  }
+/* 内訳の「差額」は、どの幅でも横いっぱいにする */
+.balance-item.is-diff,
+.balance-item.is-minus {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 /* グラフが読めなかったときは、お知らせの高さだけにする */
@@ -2478,17 +2473,13 @@ body[data-page="input"] .edit-banner {
   font-size: 15px;
 }
 
-/* 支出の内わけ（固定・変動） */
-.expense-split {
-  display: flex;
-  flex-direction: column;
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--color-sub);
+/* 支出の内わけ（固定支出・変動支出）の枠：少し小さめ */
+.summary-box.is-split,
+.balance-item.is-split {
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
-.expense-split b {
-  font-weight: 700;
-  color: var(--color-text);
+.summary-box.is-split .summary-box-value {
+  font-size: 17px;
 }

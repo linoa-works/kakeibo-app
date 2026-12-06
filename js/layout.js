@@ -136,14 +136,10 @@ function paymentList(summary, withMeter) {
   return h("ul", { class: "plain-list" }, rows);
 }
 
-// 支出の内わけ（固定支出・変動支出）。ホームと内訳の「支出」の箱の中に出す
-function expenseSplit(summary) {
-  return h(
-    "span",
-    { class: "expense-split" },
-    h("span", {}, "固定 ", h("b", {}, Money.format(summary.fixedTotal))),
-    h("span", {}, "変動 ", h("b", {}, Money.format(summary.variableExpense)))
-  );
+// 支出の内わけ（固定支出・変動支出）の枠を2つ作る。boxClass / labelClass / valueClass は置く場所の部品の名前
+function expenseSplitBoxes(summary, boxClass, labelClass, valueClass) {
+  const box = (label, amount) => h("div", { class: `${boxClass} is-split` }, h("span", { class: labelClass }, label), h("span", { class: valueClass }, Money.format(amount)));
+  return [box("固定支出", summary.fixedTotal), box("変動支出", summary.variableExpense)];
 }
 
 /* ---------- 上の帯・下のタブ・メニューを差し込む ---------- */

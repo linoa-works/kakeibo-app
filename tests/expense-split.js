@@ -22,14 +22,15 @@ const BASE = 'http://localhost:8765/';
   // ホーム：支出 = 固定 69,344 + 変動 2,000
   await p.goto(BASE + 'index.html?month=2026-12');
   const box = (await p.textContent('.summary-boxes')).replace(/\s+/g, '');
-  check('ホームの支出に固定・変動', box.includes('¥71,344') && box.includes('固定¥69,344') && box.includes('変動¥2,000'), box);
+  check('ホームの支出に固定・変動', box.includes('¥71,344') && box.includes('固定支出¥69,344') && box.includes('変動支出¥2,000'), box);
   check('最近の記録がない', !(await p.textContent('main')).includes('最近の記録'));
   await p.locator('.summary-card').screenshot({ path: SHOTS + '/split-home.png' });
   // 内訳
   await p.goto(BASE + 'breakdown.html?month=2026-12');
   const bal = (await p.textContent('.balance-row')).replace(/\s+/g, '');
-  check('内訳の支出に固定・変動', bal.includes('固定¥69,344') && bal.includes('変動¥2,000'), bal);
+  check('内訳の支出に固定・変動', bal.includes('固定支出¥69,344') && bal.includes('変動支出¥2,000'), bal);
   await p.locator('.balance-row').screenshot({ path: SHOTS + '/split-breakdown.png' });
+  await p.setViewportSize({ width: 1280, height: 800 }); await p.locator('.balance-row').screenshot({ path: SHOTS + '/split-breakdown-1280.png' }); await p.setViewportSize({ width: 390, height: 844 });
   // カレンダーのシート：支出と収入
   await p.goto(BASE + 'calendar.html?month=2026-12');
   await p.click('.cal-cell[data-date="2026-12-01"]');
