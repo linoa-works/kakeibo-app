@@ -1121,6 +1121,86 @@ label {
   font-size: 16px;
 }
 
+/* カテゴリの行はボタン（押すとシートが出る）。右はしに › を出す */
+.legend-button {
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.legend-button:active {
+  background: var(--color-chip);
+}
+
+.legend-button .legend-values::after {
+  content: "›";
+  margin-left: -4px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-placeholder);
+}
+
+/* カテゴリのシート */
+.sheet-category-mark {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 6px;
+  background: var(--dot);
+}
+
+.day-sheet-title:has(.sheet-category-mark) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sheet-compare {
+  margin: 10px 2px 0;
+  font-size: 14px;
+  color: var(--color-sub);
+}
+
+.sheet-compare.is-up {
+  color: var(--color-danger);
+}
+
+.sheet-section {
+  margin: 20px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-sub);
+}
+
+.chart-box.is-small {
+  height: 150px;
+}
+
+.record-category.is-memo,
+.record-title .record-category:only-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-category.is-empty {
+  color: var(--color-sub);
+}
+
+.record-sub.is-flat {
+  padding-left: 0;
+}
+
 .legend-mark {
   flex-shrink: 0;
   width: 18px;

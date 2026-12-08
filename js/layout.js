@@ -248,6 +248,67 @@ function setupLayout() {
   }
 }
 
+/* ---------- 下から出るシート（カレンダー・内訳で使う） ----------
+   ページに1つだけ作っておき、中身（title・body）を入れかえて使う。
+   閉じるのは ×・外側・Esc・つまみを下に引く。
+   onClose：閉じたときに呼ぶ（なければ、開いたボタンに戻る） */
+function bottomSheet({ onClose = null } = {}) {
+  const body = h("div", { class: "day-sheet-body" });
+  const title = h("h2", { class: "day-sheet-title", id: "day-sheet-title" });
+  const closeButton = h("button", { type: "button", class: "round-button is-small day-sheet-close", "aria-label": "閉じる", onclick: () => close() }, icon("close"));
+  const grabber = h("div", { class: "day-sheet-grabber", "aria-hidden": "true" }, h("span"));
+  const panel = h(
+    "div",
+    { class: "day-sheet-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "day-sheet-title" },
+    grabber,
+    h("div", { class: "day-sheet-head" }, title, closeButton),
+    body
+  );
+  const element = h("div", { class: "day-sheet", id: "day-sheet" }, h("div", { class: "day-sheet-backdrop", onclick: () => close() }), panel);
+  document.body.append(element);
+  let returnFocus = null;
+  const isOpen = () => element.classList.contains("is-open");
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) close();
+  });
+
+  // つまみを下に引っぱると閉じる
+  let dragStart = null;
+  grabber.addEventListener("pointerdown", (event) => {
+    dragStart = event.clientY;
+    grabber.setPointerCapture(event.pointerId);
+  });
+  grabber.addEventListener("pointermove", (event) => {
+    if (dragStart === null) return;
+    panel.style.transform = `translateY(${Math.max(0, event.clientY - dragStart)}px)`;
+  });
+  grabber.addEventListener("pointerup", (event) => {
+    if (dragStart === null) return;
+    const distance = event.clientY - dragStart;
+    dragStart = null;
+    panel.style.transform = "";
+    if (distance > 80) close();
+  });
+
+  function open(trigger) {
+    returnFocus = trigger || null;
+    element.classList.add("is-open");
+    document.body.classList.add("is-sheet-open");
+    closeButton.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    element.classList.remove("is-open");
+    document.body.classList.remove("is-sheet-open");
+    if (onClose) onClose(returnFocus);
+    else if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+  }
+
+  return { element, title, body, open, close, isOpen };
+}
+
 /* ---------- 月の切り替え（ホーム・内訳・貯金で使う） ---------- */
 function monthNav(ym, onChange) {
   const label = h("h1", { class: "month-label", "aria-live": "polite" }, Month.label(ym));

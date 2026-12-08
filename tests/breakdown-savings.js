@@ -59,13 +59,16 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   check('光熱費 = 3000+1000', legend.some(t => t.startsWith('光熱費') && t.endsWith('¥4,000')));
   check('一番上は家賃', legend[0].startsWith('家賃'));
   check('ドーナツが描かれた', await page.evaluate(() => !!Chart.getChart(document.querySelector('.is-donut canvas'))));
-  await page.click('.chart-table summary');
-  const trendRows = await page.$$eval('.chart-table tbody tr', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  // 光熱費の推移は、光熱費を押したときのシートで見る
+  await page.click('.legend-button[data-category="utility"]');
+  await page.click('.day-sheet .chart-table summary');
+  const trendRows = await page.$$eval('.day-sheet .chart-table tbody tr', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  await page.keyboard.press('Escape');
   console.log(trendRows.join(' | '));
   check('光熱費推移 10月9800/11月5300/12月4000', trendRows.some(t => t.includes('10月') && t.includes('¥9,800')) && trendRows.some(t => t.includes('11月') && t.includes('¥5,300')) && trendRows.some(t => t.includes('12月') && t.includes('¥4,000')));
-  check('変動費の件数', (await page.$$('.record-row')).length === 4);
+  check('変動費の件数', (await page.$$('main .record-row')).length === 4);
   await page.click('#variable-sort'); await page.click('#variable-sort');
-  const firstByAmount = await page.textContent('.record-row .record-amount');
+  const firstByAmount = await page.textContent('main .record-row .record-amount');
   check('金額順で一番上は12,520', firstByAmount.includes('12,520'), firstByAmount);
   await page.screenshot({ path: SHOTS + '/390-breakdown.png', fullPage: true });
 

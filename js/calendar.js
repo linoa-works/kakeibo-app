@@ -15,64 +15,25 @@ document.addEventListener("DOMContentLoaded", () => {
   let selected = null; // シートで見ている日
   let poppedDate = null; // シールを貼ったばかりの日（ぽんっと動かす）
 
-  /* ---------- 下から出るシート（ページに1つだけ作っておく） ---------- */
-  const sheetBody = h("div", { class: "day-sheet-body" });
-  const sheetTitle = h("h2", { class: "day-sheet-title", id: "day-sheet-title" });
-  const closeButton = h("button", { type: "button", class: "round-button is-small day-sheet-close", "aria-label": "閉じる", onclick: () => closeSheet() }, icon("close"));
-  const grabber = h("div", { class: "day-sheet-grabber", "aria-hidden": "true" }, h("span"));
-  const panel = h(
-    "div",
-    { class: "day-sheet-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "day-sheet-title" },
-    grabber,
-    h("div", { class: "day-sheet-head" }, sheetTitle, closeButton),
-    sheetBody
-  );
-  const daySheet = h("div", { class: "day-sheet", id: "day-sheet" }, h("div", { class: "day-sheet-backdrop", onclick: () => closeSheet() }), panel);
-  document.body.append(daySheet);
-  let returnFocus = null;
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && daySheet.classList.contains("is-open")) closeSheet();
+  /* ---------- 下から出るシート（js/layout.js の bottomSheet） ---------- */
+  const sheet = bottomSheet({
+    onClose: (returnFocus) => {
+      const date = selected;
+      selected = null;
+      render();
+      // 閉じたら、押した日にちのマスに戻る
+      const cell = document.querySelector(`.cal-cell[data-date="${date}"]`);
+      (cell || returnFocus)?.focus({ preventScroll: true });
+    },
   });
-
-  // つまみを下に引っぱると閉じる
-  let dragStart = null;
-  grabber.addEventListener("pointerdown", (event) => {
-    dragStart = event.clientY;
-    grabber.setPointerCapture(event.pointerId);
-  });
-  grabber.addEventListener("pointermove", (event) => {
-    if (dragStart === null) return;
-    const distance = Math.max(0, event.clientY - dragStart);
-    panel.style.transform = `translateY(${distance}px)`;
-  });
-  grabber.addEventListener("pointerup", (event) => {
-    if (dragStart === null) return;
-    const distance = event.clientY - dragStart;
-    dragStart = null;
-    panel.style.transform = "";
-    if (distance > 80) closeSheet();
-  });
+  const sheetTitle = sheet.title;
+  const sheetBody = sheet.body;
 
   function openSheet(date, trigger) {
     selected = date;
-    returnFocus = trigger || null;
     renderSheet();
-    daySheet.classList.add("is-open");
-    document.body.classList.add("is-sheet-open");
+    sheet.open(trigger);
     render();
-    closeButton.focus({ preventScroll: true });
-  }
-
-  function closeSheet() {
-    daySheet.classList.remove("is-open");
-    document.body.classList.remove("is-sheet-open");
-    const date = selected;
-    selected = null;
-    render();
-    // 閉じたら、押した日にちのマスに戻る
-    const cell = document.querySelector(`.cal-cell[data-date="${date}"]`);
-    (cell || returnFocus)?.focus({ preventScroll: true });
   }
 
   main.append(
