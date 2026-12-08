@@ -37,6 +37,12 @@ const APP_CONFIG = {
     { id: "latte", name: "カフェラテ" },
     { id: "creamSoda", name: "ソーダ" },
     { id: "tea", name: "紅茶" },
+    // since：この日からおまかせの候補に入る（前の日のおまかせのシールが変わらないように）
+    { id: "twinTulip", name: "チューリップ2", since: "2026-12-09" },
+    { id: "sprig", name: "青い小花", since: "2026-12-09" },
+    { id: "starFlower", name: "星の花", since: "2026-12-09" },
+    { id: "bellFlower", name: "すずらん", since: "2026-12-09" },
+    { id: "berryBranch", name: "木の実", since: "2026-12-09" },
   ],
 
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）

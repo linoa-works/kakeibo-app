@@ -71,33 +71,35 @@
   --cal-today: #fdf1d0;           /* 今日のマスの背景（うすいバター色） */
 
   /* シールの色（js/stickers.js の f-○○ と名前を合わせる） */
-  --st-line: #5e5048;        /* 線・目 */
+  --st-line: #4f4641;        /* 線・目 */
   --st-edge: #ffffff;        /* シールのふち */
-  --st-white: #fffdf8;       /* 白いもの */
-  --st-cream: #fbf1dc;       /* クリーム色 */
-  --st-leaf: #9cc98a;        /* 葉っぱ */
-  --st-red: #ea8a80;         /* 赤（チューリップ・いちご） */
-  --st-lilac: #c9a9e4;       /* うす紫 */
-  --st-yellow: #f6d76c;      /* 黄色 */
-  --st-orange: #f2a65e;      /* オレンジ */
-  --st-terracotta: #d98d65;  /* 植木鉢 */
-  --st-mint: #7fc6a6;        /* ミント（NMD） */
-  --st-pink: #f2a9bd;        /* ピンク */
-  --st-pink-light: #f9d3da;  /* うすいピンク */
-  --st-blush: #f6b8b4;       /* ほっぺ */
-  --st-chick: #fbe08a;       /* ひよこ */
-  --st-bear: #d9ae84;        /* くま */
-  --st-bear-dark: #b8875f;   /* くまの耳 */
-  --st-cat: #f3c592;         /* ねこ */
-  --st-sponge: #f6dfa6;      /* スポンジ */
-  --st-dough: #e5b47c;       /* ドーナツの生地 */
-  --st-paper: #f3d6c4;       /* マフィンのカップ */
-  --st-muffin: #c8935f;      /* マフィン */
-  --st-custard: #f8df8e;     /* プリン */
-  --st-caramel: #b9774a;     /* カラメル */
-  --st-coffee: #b4835c;      /* コーヒー */
-  --st-soda: #a8dc98;        /* メロンソーダ */
-  --st-tea: #e3b47c;         /* 紅茶 */
+  --st-white: #fffaf0;       /* 白いもの */
+  --st-cream: #f8efd9;       /* クリーム色 */
+  --st-leaf: #a9c79a;        /* 葉っぱ */
+  --st-red: #e0877d;         /* 赤（チューリップ・いちご） */
+  --st-lilac: #c7b4e2;       /* うす紫 */
+  --st-yellow: #f5dc8c;      /* 黄色 */
+  --st-orange: #efb27a;      /* オレンジ */
+  --st-terracotta: #d9906f;  /* 植木鉢 */
+  --st-mint: #93c9ad;        /* ミント（NMD） */
+  --st-pink: #f0b3c0;        /* ピンク */
+  --st-pink-light: #f8d9de;  /* うすいピンク */
+  --st-blush: #f4c3bd;       /* ほっぺ */
+  --st-chick: #f8e29a;       /* ひよこ */
+  --st-bear: #d7b08c;        /* くま */
+  --st-bear-dark: #bf9572;   /* くまの耳 */
+  --st-cat: #efc9a1;         /* ねこ */
+  --st-sponge: #f4e2b2;      /* スポンジ */
+  --st-dough: #e2b685;       /* ドーナツの生地 */
+  --st-paper: #eed5c3;       /* マフィンのカップ */
+  --st-muffin: #b98c66;      /* マフィン */
+  --st-custard: #f6e19f;     /* プリン */
+  --st-caramel: #b88360;     /* カラメル */
+  --st-coffee: #b48c6a;      /* コーヒー */
+  --st-soda: #b4d9a4;        /* メロンソーダ */
+  --st-tea: #deb98d;         /* 紅茶 */
+  --st-sky: #a9cbe6;         /* 水色（青い小花） */
+  --st-peach: #f2c29d;       /* ピーチ（チューリップ2） */
   --st-shadow: rgba(70, 63, 58, 0.18);  /* シールの影 */
 
   /* 字体：英字と数字は丸いQuicksand、日本語は丸ゴシックのZen Maru Gothic */
@@ -1675,19 +1677,26 @@ label {
 .sticker .f-coffee { fill: var(--st-coffee); }
 .sticker .f-soda { fill: var(--st-soda); }
 .sticker .f-tea { fill: var(--st-tea); }
+.sticker .f-sky { fill: var(--st-sky); }
+.sticker .f-peach { fill: var(--st-peach); }
 
 /* ふちの線（ぬりのある形） */
 .sticker .ol,
 .sticker .ol-under > * {
   stroke: var(--st-line);
-  stroke-width: 1.4px;
+  stroke-width: 0.95px;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 /* いくつかの形をまとめて、外がわだけに線を引く（下に太い線、上にぬり） */
 .sticker .ol-under > * {
-  stroke-width: 2.8px;
+  stroke-width: 1.9px;
+}
+
+/* 本体だけに、手描きのゆれとクレヨンのざらつきをかける（白いふちにはかけない。フィルターは js/stickers.js） */
+.sticker g.st-art {
+  filter: url(#st-crayon);
 }
 
 /* 線だけ */
@@ -1695,7 +1704,7 @@ label {
 .sticker .ln-white {
   fill: none;
   stroke: var(--st-line);
-  stroke-width: 1.4px;
+  stroke-width: 0.95px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1705,7 +1714,7 @@ label {
 }
 
 .sticker .ln-thick {
-  stroke-width: 2.6px;
+  stroke-width: 2.1px;
 }
 
 .sticker .ln-straw {

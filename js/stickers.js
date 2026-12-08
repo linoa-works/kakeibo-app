@@ -4,6 +4,8 @@
    シールの種類と名前は js/config.js の stickers にある。
    色は css/style.css の「--st-○○」。
    絵は2回描く：1回目は白いふち（シールの切り口）、2回目が本体。
+   本体には「手描きのゆれ・クレヨンのざらつき」のフィルター（#st-crayon）をかける。
+   質感の決まりは CLAUDE.md の「シールの絵のルール」。
    ========================================= */
 
 /* ---------- 絵を作る小さな道具（大きさは 40×40 のます目） ---------- */
@@ -18,12 +20,30 @@ const S = {
   dot: (cx, cy, r, fill = "line") => `<circle class="f-${fill}" cx="${cx}" cy="${cy}" r="${r}"/>`,
   // いくつかの形を、外がわだけ線でかこむ（花びらや、顔と耳をひとつにつなげる）
   blob: (shapes, fill) => `<g class="ol-under f-${fill}">${shapes}</g><g class="f-${fill}">${shapes}</g>`,
-  // にっこり顔（cx,cy：目のまん中 ／ gap：目のはなれぐあい）
-  face: (cx, cy, gap = 3.4, cheeks = true) =>
-    S.dot(cx - gap, cy, 1) +
-    S.dot(cx + gap, cy, 1) +
-    S.line(`M${cx - 1.2} ${cy + 1.8}q1.2 1.1 2.4 0`) +
-    (cheeks ? `<ellipse class="f-blush" cx="${cx - gap - 2}" cy="${cy + 1.8}" rx="1.5" ry="0.9"/><ellipse class="f-blush" cx="${cx + gap + 2}" cy="${cy + 1.8}" rx="1.5" ry="0.9"/>` : ""),
+  // ゆるい顔（cx,cy：目のまん中 ／ gap：顔の大きさの目安。目は小さく、まん中に寄せる。ほっぺは描かない）
+  face: (cx, cy, gap = 3.4) => S.dot(cx - gap * 0.62, cy, 0.85) + S.dot(cx + gap * 0.62, cy, 0.85) + S.line(`M${cx - 0.9} ${cy + 1.5}q.9 .8 1.8 0`),
+  // 葉っぱ（x,y：つけね。左向き・右向き。s：大きさ）
+  leafL: (x, y, s = 1) => S.path(`M${x} ${y}c${-3.6 * s} ${0.2 * s} ${-5.6 * s} ${-2 * s} ${-6 * s} ${-3.8 * s} ${2.8 * s} ${-0.4 * s} ${5 * s} ${1.2 * s} ${6 * s} ${3.8 * s}Z`, "leaf"),
+  leafR: (x, y, s = 1) => S.path(`M${x} ${y}c${3.6 * s} ${0.2 * s} ${5.6 * s} ${-2 * s} ${6 * s} ${-3.8 * s} ${-2.8 * s} ${-0.4 * s} ${-5 * s} ${1.2 * s} ${-6 * s} ${3.8 * s}Z`, "leaf"),
+  // チューリップの花（cx,cy：花のまん中あたり）
+  tulipHead: (cx, cy, s, fill) =>
+    S.path(`M${cx - 6 * s} ${cy - 5 * s}l${2.6 * s} ${2.4 * s} ${3.4 * s} ${-3.6 * s} ${3.4 * s} ${3.6 * s} ${2.6 * s} ${-2.4 * s}c${0.9 * s} ${6 * s} ${-1.6 * s} ${10 * s} ${-6 * s} ${10 * s}s${-6.9 * s} ${-4 * s} ${-6 * s} ${-10 * s}Z`, fill),
+  // 星の形（r：大きさ）
+  star: (cx, cy, r, fill) => {
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+      const a = ((-90 + i * 36) * Math.PI) / 180;
+      const rr = i % 2 ? r * 0.55 : r;
+      d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1);
+    }
+    return S.path(d + "Z", fill);
+  },
+  // すずらんのベル（x,y：ベルのまん中。上に短い柄をつける）
+  bell: (x, y, r) =>
+    S.line(`M${x} ${y - r - 1.6}v1.6`) +
+    S.path(`M${x - r} ${y + r * 0.7}C${x - r} ${y - r * 0.9} ${x + r} ${y - r * 0.9} ${x + r} ${y + r * 0.7}l${-r * 0.5} ${-r * 0.35} ${-r * 0.5} ${r * 0.4} ${-r * 0.5} ${-r * 0.4} ${-r * 0.5} ${r * 0.35}Z`, "white"),
+  // 枝の先の、まるい実や花（[[x, y, r], ...]）
+  berries: (list, fill) => list.map(([x, y, r]) => S.circle(x, y, r, fill)).join(""),
   // まわりに n こならべた円（花びら）
   ring: (cx, cy, n, dist, r, start = -90) =>
     Array.from({ length: n }, (_, i) => {
@@ -91,8 +111,7 @@ const STICKER_ART = {
     S.line("M29.4 23.6q2.8 2.2.2 5") +
     S.path("M18.4 24.4 20 23.2 21.6 24.4 20 26Z", "orange") +
     S.dot(16.4, 21.4, 1) +
-    S.dot(23.6, 21.4, 1) +
-    '<ellipse class="f-blush" cx="13.6" cy="24.6" rx="1.5" ry="0.9"/><ellipse class="f-blush" cx="26.4" cy="24.6" rx="1.5" ry="0.9"/>',
+    S.dot(23.6, 21.4, 1),
   bear:
     S.blob('<circle cx="11.6" cy="12.4" r="4.8"/><circle cx="28.4" cy="12.4" r="4.8"/><ellipse cx="20" cy="22.5" rx="12.6" ry="11"/>', "bear") +
     S.dot(11.6, 12.4, 2.2, "bear-dark") +
@@ -122,7 +141,7 @@ const STICKER_ART = {
     S.path("M8.6 18.4Q8.6 15.6 11.4 15.6H28.6Q31.4 15.6 31.4 18.4V21.2H8.6Z", "white") +
     S.path("M20 5.6C16.4 6 15.4 10.2 17 12.8 18 14.6 22 14.6 23 12.8 24.6 10.2 23.6 6 20 5.6Z", "red") +
     S.path("M17.4 6.8 20 8.4 22.6 6.8 20 5.2Z", "leaf") +
-    S.face(20, 30.4, 3.2, false),
+    S.face(20, 30.4, 3.2),
   donut:
     S.circle(20, 20, 14, "dough") +
     S.path(wavyCircle(20, 20, 10.8, 1.1, 9), "pink") +
@@ -172,6 +191,39 @@ const STICKER_ART = {
     S.line("M23.6 18C24.6 13 26.8 10.8 29.8 11.4") +
     S.path("M28.4 10.6H33.6V16.8H28.4Z", "yellow") +
     S.face(19.4, 24.6, 3.6),
+
+  /* ---------- お花（手描きの質感にしたときに足したもの） ---------- */
+  twinTulip:
+    S.line("M17 21Q17.6 29 20 36M24.6 17.4Q22.6 27 20 36") +
+    S.leafL(20, 35.4, 1.25) +
+    S.leafR(20, 35.4, 1.25) +
+    S.tulipHead(24.6, 12, 0.82, "peach") +
+    S.tulipHead(16.4, 16, 0.72, "pink"),
+  sprig:
+    S.line("M19 36Q19.6 26 16 18M19.4 29Q23 24 25.6 17.4M19.6 24Q21 18 20.6 11M17 21.4 12.6 18.6M23.2 22.4l4.2-1.4") +
+    S.leafL(18.8, 32, 0.8) +
+    S.leafR(20.2, 30.6, 0.7) +
+    S.berries([[16, 16.6, 2.2], [12, 17.4, 1.8], [25.8, 15.2, 2.2], [27.8, 20.6, 1.7], [20.6, 9.2, 2.3], [23.4, 12.6, 1.6], [15.2, 22.8, 1.5]], "sky"),
+  starFlower:
+    S.line("M18.8 19V36M25 28.6Q23 32 18.8 33.4") +
+    S.leafL(18.8, 35.6, 0.95) +
+    S.leafR(18.8, 33.4, 0.8) +
+    S.star(18.6, 14.4, 8, "lilac") +
+    S.star(25.8, 25.4, 5, "pink") +
+    S.dot(18.6, 14.4, 1.1, "white") +
+    S.dot(25.8, 25.4, 0.8, "white"),
+  bellFlower:
+    S.line("M14 36Q12.6 20 21 11.4Q27.8 10.6 30.4 16") +
+    S.path("M14.6 35.6C8.4 33.6 7.4 26.4 9.8 21.2 13.4 25 15.2 30 14.6 35.6Z", "leaf") +
+    S.path("M14.6 35.6C19.4 32.4 20.6 27.4 19 23.2 15.6 26.2 14 30.6 14.6 35.6Z", "leaf") +
+    S.bell(17.2, 18.2, 2.6) +
+    S.bell(23.8, 15, 2.8) +
+    S.bell(30.4, 19.6, 2.5),
+  berryBranch:
+    S.line("M14 36Q18 24 28 12M17.6 27.2 11.2 22M21.4 21.6l7 2.4M24.6 17l-1.2-6.4") +
+    S.leafL(15, 33.2, 0.85) +
+    S.leafR(22.6, 23, 0.75) +
+    S.berries([[28.6, 10.8, 2], [23.2, 9.6, 1.8], [10.4, 21, 2], [13.4, 18.6, 1.6], [29, 24.6, 2], [26.2, 27.2, 1.6], [31, 14.8, 1.5]], "red"),
 };
 
 const StickerArt = {
@@ -185,8 +237,9 @@ const StickerArt = {
   },
 
   // おまかせのシール（日付から決まるので、毎回同じシールになる）
+  // あとから足したシール（since あり）は、その日から候補に入る。前の日のシールは変わらない
   auto(date) {
-    const ids = this.ids();
+    const ids = APP_CONFIG.stickers.filter((sticker) => STICKER_ART[sticker.id] && (!sticker.since || date >= sticker.since)).map((sticker) => sticker.id);
     return ids[this.seed(date) % ids.length];
   },
 
@@ -213,8 +266,25 @@ const StickerArt = {
     wrapper.className = className;
     wrapper.setAttribute("aria-hidden", "true");
     if (tilt) wrapper.style.transform = `rotate(${tilt}deg)`;
-    wrapper.innerHTML = `<svg viewBox="0 0 40 40"><g class="st-edge">${art}</g>${art}</svg>`;
+    wrapper.innerHTML = `<svg viewBox="0 0 40 40"><g class="st-edge">${art}</g><g class="st-art">${art}</g></svg>`;
+    this.addTexture();
     return wrapper;
+  },
+
+  // 手描きのゆれとクレヨンのざらつきのフィルター（ページに1つだけ置く）
+  // 1. 大きなもやもやで、線と形を少しゆらす  2. 細かいもやもやで、ところどころ薄くする
+  addTexture() {
+    if (document.getElementById("st-crayon")) return;
+    const holder = document.createElement("div");
+    holder.innerHTML =
+      '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="st-crayon" x="-15%" y="-15%" width="130%" height="130%">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="warp"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="warp" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="wobble"/>' +
+      '<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="grain"/>' +
+      '<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.8 3" result="mask"/>' +
+      '<feComposite in="wobble" in2="mask" operator="in"/>' +
+      "</filter></svg>";
+    document.body.append(holder.firstChild);
   },
 
   // 日付から決まる、少しのかたむき（-10〜10度）
