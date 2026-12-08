@@ -7,6 +7,8 @@ const BASE = 'http://localhost:8765/';
   const errors = [], results = [];
   const check = (name, ok, detail = '') => results.push(`${ok ? 'OK ' : 'NG '} ${name} ${detail}`);
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  // このテストは11月の日も使うので、つけはじめた日（startDate）を昔にしておく（データなしは tests/calendar-nodata.js で確かめる）
+  await ctx.route('**/js/config.js*', async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace(/startDate: "[^"]*"/, 'startDate: "2000-01-01"') }); });
   await ctx.route('https://cdnjs.cloudflare.com/**', r => r.abort());
   await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
   const page = await ctx.newPage();

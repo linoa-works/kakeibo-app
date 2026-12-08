@@ -52,16 +52,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const dayCount = new Date(year, mon, 0).getDate();
     const dateOf = (d) => `${month}-${String(d).padStart(2, "0")}`;
 
-    // 今日までの日（先の日は数えない）
+    // 今日までの日（先の日と、家計簿をつけはじめる前の日は数えない）
     const pastDays = [];
-    for (let d = 1; d <= dayCount; d++) if (dateOf(d) <= today) pastDays.push(dateOf(d));
+    for (let d = 1; d <= dayCount; d++) if (dateOf(d) <= today && !isNoData(dateOf(d))) pastDays.push(dateOf(d));
+    const noDataMonth = isNoData(dateOf(dayCount)); // この月がまるごと、つけはじめる前
     const nmdCount = pastDays.filter((date) => !days[date]).length;
 
     // 今日（またはその月の最後の日）から、さかのぼって何日続けてノーマネーデーか
     let streak = 0;
     for (let i = pastDays.length - 1; i >= 0 && !days[pastDays[i]]; i--) streak++;
 
-    content.replaceChildren(calendarCard(year, mon, dayCount, dateOf, days, today), statsCard(pastDays.length, nmdCount, streak));
+    content.replaceChildren(calendarCard(year, mon, dayCount, dateOf, days, today), statsCard(pastDays.length, nmdCount, streak, noDataMonth));
     poppedDate = null;
   }
 
@@ -87,7 +88,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const holiday = Holidays.name(date);
       let label = `${mon}月${d}日` + (holiday ? `（${holiday}）` : "");
       let inside = null;
-      if (info) {
+      const noData = isNoData(date) && !info;
+      if (noData) {
+        // 家計簿をつけはじめる前の日：シールは貼らず「ー」を出す
+        label += "、データなし";
+        inside = h("span", { class: "cal-nodata", "aria-hidden": "true" });
+      } else if (info) {
         label += `、支出 ${Money.format(info.amount)}`;
         // 金額は「¥」をつけて全部の数字で出す。入りきらないときは、カンマのところで折り返す
         const parts = ("¥" + info.amount.toLocaleString("ja-JP")).split(",");
@@ -103,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             type: "button",
             "data-date": date,
-            class: "cal-cell" + (date === selected ? " is-selected" : "") + (date === today ? " is-today" : "") + (isFuture ? " is-future" : ""),
+            class: "cal-cell" + (date === selected ? " is-selected" : "") + (date === today ? " is-today" : "") + (isFuture ? " is-future" : "") + (noData ? " is-nodata" : ""),
             "aria-label": label + "（押すと内訳が出ます）",
             onclick: (event) => openSheet(date, event.currentTarget),
           },
@@ -123,8 +129,32 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  // 家計簿をつけはじめる前の日か（config.js の startDate より前）
+  function isNoData(date) {
+    return Boolean(APP_CONFIG.startDate) && date < APP_CONFIG.startDate;
+  }
+
+  // 「12月1日」のような書き方
+  function dayLabel(date) {
+    const [, m, d] = date.split("-").map(Number);
+    return `${m}月${d}日`;
+  }
+
+  // 「データなし」の表示（まとめのカードとシートで使う）
+  function noDataBox(message) {
+    return h(
+      "div",
+      { class: "nodata-box" },
+      h("span", { class: "nodata-mark", "aria-hidden": "true" }),
+      h("span", { class: "nodata-text" }, h("span", { class: "nodata-title" }, "データなし"), h("span", { class: "nodata-sub" }, message))
+    );
+  }
+
   /* ---------- 日数のまとめ ---------- */
-  function statsCard(pastCount, nmdCount, streak) {
+  function statsCard(pastCount, nmdCount, streak, noDataMonth) {
+    if (noDataMonth) {
+      return h("section", { class: "card" }, noDataBox(`この月は、家計簿をつける前です。${dayLabel(APP_CONFIG.startDate)}からつけています。`));
+    }
     if (pastCount === 0) {
       return h("section", { class: "card" }, h("p", { class: "note is-tight" }, "まだ先の月です。この月になると、お金を使わなかった日にシールが貼られます。"));
     }
@@ -165,6 +195,8 @@ document.addEventListener("DOMContentLoaded", () => {
         h("div", { class: "day-sheet-total" }, h("span", { class: "balance-label" }, "この日の支出"), h("span", { class: "day-sheet-amount" }, Money.format(total)), h("span", { class: "note is-tight" }, `${list.length}件`)),
         h("div", { class: "record-list" }, list.map(recordRow))
       );
+    } else if (isNoData(selected)) {
+      parts.push(noDataBox(`家計簿をつけはじめる前の日です。${dayLabel(APP_CONFIG.startDate)}からつけています。`));
     } else if (selected > today) {
       parts.push(h("p", { class: "day-sheet-lead" }, "まだ先の日です。"), h("p", { class: "note" }, "この日になって、お金を使わなかったら、シールが貼られます。"));
     } else {
