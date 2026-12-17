@@ -50,7 +50,7 @@ const APP_CONFIG = {
 
   // 支出のカテゴリ（id は保存に使うので、あとから変えない）
   // use：どこで選べるか。"variable"＝入力画面（変動費）だけ、"fixed"＝固定費だけ、"both"＝両方
-  // monthly：固定費にしたとき、最初から「毎月金額が変わる」にしておく（光熱費・水道代）
+  // monthly：固定費にしたとき、最初から「毎月金額が変わる」にしておく（光熱費・水道代・税金）
   expenseCategories: [
     { id: "food", name: "食費", color: "food", use: "variable" },
     { id: "eatout", name: "外食", color: "eatout", use: "variable" },
@@ -63,6 +63,8 @@ const APP_CONFIG = {
     { id: "rent", name: "家賃", color: "rent", use: "fixed" },
     { id: "utility", name: "光熱費", color: "utility", use: "both", monthly: true },
     { id: "water", name: "水道代", color: "water", use: "fixed", monthly: true },
+    // 国保・住民税など。払う月が決まっているので、払った月だけ金額を入れる
+    { id: "tax", name: "税金", color: "tax", use: "fixed", monthly: true },
     { id: "medical", name: "医療", color: "medical", use: "variable" },
     { id: "social", name: "交際費", color: "social", use: "variable" },
     { id: "entertainment", name: "娯楽費", color: "entertainment", use: "variable" },
@@ -75,7 +77,7 @@ const APP_CONFIG = {
   ],
 
   // 固定費のカテゴリを出す順番
-  fixedCategoryOrder: ["rent", "commute", "utility", "water", "invest", "subscription"],
+  fixedCategoryOrder: ["rent", "commute", "utility", "water", "tax", "invest", "subscription"],
 
   // 収入のカテゴリ
   incomeCategories: [
