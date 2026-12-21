@@ -97,6 +97,25 @@ const Money = {
   },
 };
 
+/* ---------- 確定申告のための計算 ----------
+   家計の計算は振込額（amount）で行う。申告に使う報酬（額面）は、ここで別に計算する。 */
+const TaxCalc = {
+  // 源泉徴収された税金（前の版の記録にはないので 0）
+  withholding(record) {
+    return record.withholding || 0;
+  },
+
+  // 振込額のうち、立替の戻り分（申告の報酬には入れない）
+  advanceBack(record) {
+    return record.advanceBack || 0;
+  },
+
+  // 報酬（額面）＝ 振込額 ＋ 源泉徴収された税金 − 立替の戻り分
+  gross(record) {
+    return record.amount + this.withholding(record) - this.advanceBack(record);
+  },
+};
+
 /* ---------- カテゴリ・支払い方法を探す ---------- */
 const Categories = {
   list(type) {

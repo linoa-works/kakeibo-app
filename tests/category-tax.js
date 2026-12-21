@@ -24,7 +24,7 @@ const BASE = 'http://localhost:8765/';
   await page.waitForTimeout(100);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kakeibo.fixedCosts'))[0]);
   check('毎月入力で、12月の金額だけ入る', saved.categoryId === 'tax' && saved.monthly === true && saved.amounts['2026-12'] === 15300, JSON.stringify(saved));
-  const inputOptions = await (async () => { await page.goto(BASE + 'input.html'); return page.textContent('main'); })();
+  const inputOptions = await (async () => { await page.goto(BASE + 'input.html'); return page.textContent('#categories'); })();
   check('入力画面（変動費）には出ない', !inputOptions.includes('税金'));
   check('色がある', await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--cat-tax').trim() !== ''));
   await page.goto(BASE + 'breakdown.html?month=2026-12');

@@ -68,6 +68,31 @@
         <p class="note">どの方法で払っても、使った日の支出として1回だけ数えます。</p>
       </div>
 
+      <!-- 確定申告のための欄（収入のうち、config.js で欄を出すと決めたカテゴリのときだけ出す） -->
+      <div class="card" id="tax-card" hidden>
+        <p class="field-label">確定申告のための金額（任意）</p>
+        <p class="note is-tight">上の金額には、振り込まれた金額を入れます。</p>
+        <div id="withholding-box" hidden>
+          <label class="field-label" for="withholding">源泉徴収された税金</label>
+          <div class="amount-field is-spaced">
+            <span class="amount-yen" aria-hidden="true">¥</span>
+            <input class="amount-input" id="withholding" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="withholding-error withholding-note">
+          </div>
+          <p class="field-error" id="withholding-error" hidden></p>
+          <p class="note is-tight" id="withholding-note">明細の「源泉徴収税額」の金額です。</p>
+        </div>
+        <div id="advance-back-box" hidden>
+          <label class="field-label" for="advance-back">うち立替の戻り分</label>
+          <div class="amount-field is-spaced">
+            <span class="amount-yen" aria-hidden="true">¥</span>
+            <input class="amount-input" id="advance-back" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="advance-back-error advance-back-note">
+          </div>
+          <p class="field-error" id="advance-back-error" hidden></p>
+          <p class="note is-tight" id="advance-back-note">立て替えたお金が戻ってきた分です。申告の報酬には入れません。</p>
+        </div>
+        <p class="note" id="gross-line" aria-live="polite"></p>
+      </div>
+
       <div class="card">
         <label class="field-label" for="memo">メモ（任意）</label>
         <input class="plain-input" id="memo" type="text" maxlength="40" autocomplete="off" placeholder="例：スーパー、楽天で日用品">

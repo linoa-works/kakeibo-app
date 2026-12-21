@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const paymentBox = document.getElementById("payments");
   const paymentCard = document.getElementById("payment-card");
   const typeButtons = document.querySelectorAll(".segmented-item");
+  // 確定申告のための欄
+  const taxCard = document.getElementById("tax-card");
+  const withholdingBox = document.getElementById("withholding-box");
+  const withholdingInput = document.getElementById("withholding");
+  const advanceBackBox = document.getElementById("advance-back-box");
+  const advanceBackInput = document.getElementById("advance-back");
+  const grossLine = document.getElementById("gross-line");
 
   const prefs = InputPrefs.load();
   const editId = getParam("id");
@@ -35,7 +42,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("is-editing");
     const original = Categories.find(editing.type, editing.categoryId);
     document.getElementById("edit-original").textContent =
-      `修正前：${DateUtil.full(editing.date)}　${original.name}　${Money.signed(editing.amount, editing.type)}` + (editing.memo ? `　${editing.memo}` : "");
+      `修正前：${DateUtil.full(editing.date)}　${original.name}　${Money.signed(editing.amount, editing.type)}` +
+      (TaxCalc.withholding(editing) ? `　源泉徴収 ${Money.format(TaxCalc.withholding(editing))}` : "") +
+      (TaxCalc.advanceBack(editing) ? `　立替の戻り ${Money.format(TaxCalc.advanceBack(editing))}` : "") +
+      (editing.memo ? `　${editing.memo}` : "");
     document.getElementById("edit-banner").hidden = false;
     document.getElementById("delete-button").hidden = false;
     document.getElementById("cancel-link").hidden = false;
@@ -46,8 +56,41 @@ document.addEventListener("DOMContentLoaded", () => {
     amountInput.value = editing.amount.toLocaleString("ja-JP");
     dateInput.value = editing.date;
     memoInput.value = editing.memo || "";
+    if (TaxCalc.withholding(editing)) withholdingInput.value = TaxCalc.withholding(editing).toLocaleString("ja-JP");
+    if (TaxCalc.advanceBack(editing)) advanceBackInput.value = TaxCalc.advanceBack(editing).toLocaleString("ja-JP");
   } else {
     dateInput.value = DateUtil.today();
+  }
+
+  /* ---------- 確定申告のための欄 ---------- */
+  // 今のカテゴリで、どの欄を出すか
+  function taxFields() {
+    const category = state.type === "income" ? Categories.find("income", state.categoryId.income) : null;
+    return {
+      withholding: Boolean(category && category.withholding),
+      advanceBack: Boolean(category && category.advanceBack),
+    };
+  }
+
+  // 欄を出したり隠したりして、報酬（額面）の行を書き直す
+  function renderTax() {
+    const fields = taxFields();
+    withholdingBox.hidden = !fields.withholding;
+    advanceBackBox.hidden = !fields.advanceBack;
+    taxCard.hidden = !fields.withholding && !fields.advanceBack;
+    const amount = Money.parse(amountInput.value);
+    const withholding = fields.withholding ? Money.parse(withholdingInput.value) || 0 : 0;
+    const advanceBack = fields.advanceBack ? Money.parse(advanceBackInput.value) || 0 : 0;
+    if (taxCard.hidden || !amount || (withholding === 0 && advanceBack === 0)) {
+      grossLine.textContent = "";
+      grossLine.hidden = true;
+      return;
+    }
+    const parts = [`振込 ${Money.format(amount)}`];
+    if (withholding) parts.push(`＋ 源泉徴収 ${Money.format(withholding)}`);
+    if (advanceBack) parts.push(`− 立替の戻り ${Money.format(advanceBack)}`);
+    grossLine.textContent = `申告に使う報酬：${Money.format(TaxCalc.gross({ amount, withholding, advanceBack }))}（${parts.join(" ")}）`;
+    grossLine.hidden = false;
   }
 
   /* ---------- 画面を今の状態に合わせる ---------- */
@@ -107,6 +150,8 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       })
     );
+
+    renderTax();
   }
 
   typeButtons.forEach((button) =>
@@ -121,7 +166,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const value = Money.parse(amountInput.value);
     amountInput.value = value === null ? "" : Math.min(value, APP_CONFIG.maxAmount * 10).toLocaleString("ja-JP");
     showError("amount", "");
+    renderTax();
   });
+
+  // 源泉徴収・立替の戻り分も、入力しながら区切る
+  [
+    [withholdingInput, "withholding"],
+    [advanceBackInput, "advance-back"],
+  ].forEach(([input, field]) =>
+    input.addEventListener("input", () => {
+      const value = Money.parse(input.value);
+      input.value = value === null ? "" : Math.min(value, APP_CONFIG.maxAmount * 10).toLocaleString("ja-JP");
+      showError(field, "");
+      renderTax();
+    })
+  );
   dateInput.addEventListener("change", () => showError("date", ""));
 
   /* ---------- 入力のまちがいを表示する ---------- */
@@ -142,16 +201,29 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!DateUtil.isValid(dateInput.value)) {
       errors.date = "日付を選んでください。";
     }
-    ["amount", "date"].forEach((field) => showError(field, errors[field] || ""));
-    return { amount, errors };
+    // 確定申告のための欄（出ていないときは 0 として保存する）
+    const fields = taxFields();
+    const withholding = fields.withholding ? Money.parse(withholdingInput.value) || 0 : 0;
+    const advanceBack = fields.advanceBack ? Money.parse(advanceBackInput.value) || 0 : 0;
+    if (amount && withholding > amount) {
+      errors.withholding = "源泉徴収された税金が、振り込まれた金額より大きくなっています。金額を確かめてください。";
+    }
+    if (amount && advanceBack > amount) {
+      errors["advance-back"] = "立替の戻り分は、振り込まれた金額までで入力してください。";
+    }
+    ["amount", "date", "withholding", "advance-back"].forEach((field) => showError(field, errors[field] || ""));
+    return { amount, withholding, advanceBack, errors };
   }
 
   /* ---------- 記録する ---------- */
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const { amount, errors } = validate();
+    const { amount, withholding, advanceBack, errors } = validate();
     if (Object.keys(errors).length > 0) {
-      (errors.amount ? amountInput : dateInput).focus();
+      if (errors.amount) amountInput.focus();
+      else if (errors.date) dateInput.focus();
+      else if (errors.withholding) withholdingInput.focus();
+      else advanceBackInput.focus();
       return;
     }
 
@@ -162,6 +234,8 @@ document.addEventListener("DOMContentLoaded", () => {
       categoryId: state.categoryId[state.type],
       payment: state.type === "expense" ? state.payment : null,
       memo: memoInput.value.trim(),
+      withholding,
+      advanceBack,
     };
 
     const ok = editing ? Records.update(editing.id, record) : Records.add(record);
@@ -185,6 +259,9 @@ document.addEventListener("DOMContentLoaded", () => {
     toast(`${label} ${Money.signed(record.amount, record.type)} を記録しました`);
     amountInput.value = "";
     memoInput.value = "";
+    withholdingInput.value = "";
+    advanceBackInput.value = "";
+    renderTax();
     amountInput.focus();
   });
 

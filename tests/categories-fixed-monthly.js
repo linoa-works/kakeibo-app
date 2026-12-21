@@ -111,7 +111,7 @@ const BASE = 'http://localhost:8765/';
   check('内訳に光熱費・水道代', (await p.textContent('.legend-list')).includes('光熱費') && (await p.textContent('.legend-list')).includes('水道代'));
 
   // バックアップ：版4、版3を読むと monthly false
-  check('バックアップは版4', (await p.evaluate(() => Backup.create().version)) === 4);
+  check('バックアップは版5', (await p.evaluate(() => Backup.create().version)) === 5);
   const v3 = await p.evaluate(() => Backup.parse(JSON.stringify({ app: 'kakeibo-backup', version: 3, exportedAt: '2026-11-01T00:00:00Z', data: { records: [], fixedCosts: [{ id: 'x', name: '家賃', amount: 1, categoryId: 'rent', payment: 'bank', from: '2026-11', until: null }], savings: [], savingsGoal: null, stickers: {} } })));
   check('版3も読める', v3.backup && v3.backup.data.fixedCosts[0].monthly === false && JSON.stringify(v3.backup.data.fixedCosts[0].amounts) === '{}');
 

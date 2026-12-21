@@ -85,7 +85,7 @@ const BASE = 'http://localhost:8765/';
   // バックアップ：版3、シールが入る
   await p.evaluate(() => Stickers.choose('2026-11-07', 'latte'));
   const bk = await p.evaluate(() => Backup.create());
-  check('バックアップ版4にシール', bk.version === 4 && bk.data.stickers['2026-11-07'] === 'latte');
+  check('バックアップ版5にシール', bk.version === 5 && bk.data.stickers['2026-11-07'] === 'latte');
   const v2 = await p.evaluate(() => Backup.parse(JSON.stringify({ app: 'kakeibo-backup', version: 2, exportedAt: '2026-11-01T00:00:00Z', data: { records: [], fixedCosts: [], savings: [], savingsGoal: null } })));
   check('版2も読める（シールは空）', v2.backup && JSON.stringify(v2.backup.data.stickers) === '{}');
   // 内訳からカレンダーがなくなった

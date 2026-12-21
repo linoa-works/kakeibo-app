@@ -6,8 +6,12 @@
    保存しているデータ
    - records    : 支出・収入の記録
                   { id, type: "expense"|"income", amount, date: "YYYY-MM-DD",
-                    categoryId, payment: "cash"|"credit"|"emoney"|null, memo, createdAt }
+                    categoryId, payment: "cash"|"credit"|"emoney"|null, memo,
+                    withholding, advanceBack, createdAt }
                   （payment は支出のときだけ。収入は null）
+                  amount は振り込まれた金額（家計の計算はこの金額で行う）
+                  withholding：源泉徴収された税金（円）。advanceBack：振込額のうち立替の戻り分（円）
+                  どちらも確定申告のためのもので、欄のあるカテゴリのときだけ入る。それ以外は 0
    - fixedCosts : 固定費（毎月自動で支出に入る）
                   { id, name, amount, categoryId, payment, monthly, amounts, from: "YYYY-MM", until: "YYYY-MM"|null }
                   monthly が true の固定費（光熱費など）は、月ごとの金額を amounts { "YYYY-MM": 金額 } に入れる
@@ -267,7 +271,8 @@ const Backup = {
   APP_MARK: "kakeibo-backup",
   // 版1：最初の形 ／ 版2：固定費に支払い方法（payment）がついた ／ 版3：シール（stickers）がついた
   // 版4：固定費に「毎月金額が変わる」（monthly・amounts）がついた
-  VERSION: 4,
+  // 版5：収入の記録に「源泉徴収された税金」（withholding）と「立替の戻り分」（advanceBack）がついた
+  VERSION: 5,
   KEYS: ["records", "fixedCosts", "savings", "savingsGoal", "stickers"],
   // データがないときの中身
   EMPTY: { records: [], fixedCosts: [], savings: [], savingsGoal: null, stickers: {} },
@@ -320,8 +325,13 @@ const Backup = {
       // 版3までの固定費は、すべて「毎月同じ金額」
       fixedCosts = fixedCosts.map((item) => ({ ...item, monthly: false, amounts: {} }));
     }
+    let records = data.records || [];
+    if (version < 5 && Array.isArray(records)) {
+      // 版4までの記録には、源泉徴収・立替の戻り分がないので 0 にする
+      records = records.map((record) => ({ ...record, withholding: record.withholding || 0, advanceBack: record.advanceBack || 0 }));
+    }
     return {
-      records: data.records || [],
+      records,
       fixedCosts,
       savings: data.savings || [],
       savingsGoal: data.savingsGoal ?? null,

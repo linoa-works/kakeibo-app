@@ -81,10 +81,12 @@ const APP_CONFIG = {
   fixedCategoryOrder: ["rent", "commute", "utility", "water", "tax", "invest", "subscription"],
 
   // 収入のカテゴリ
+  // withholding: true …… 報酬から税金が引かれて（源泉徴収されて）振り込まれる収入。入力画面に「源泉徴収された税金」の欄を出す
+  // advanceBack: true …… 立て替えたお金の戻りがまざる収入。入力画面に「うち立替の戻り分」の欄を出す
   incomeCategories: [
-    { id: "salary", name: "給料", color: "salary" },
+    { id: "salary", name: "給料", color: "salary", withholding: true },
     { id: "dosa", name: "DOSA", color: "dosa" },
-    { id: "advanceCommission", name: "立替+歩合", color: "advance-commission" },
+    { id: "advanceCommission", name: "立替+歩合", color: "advance-commission", advanceBack: true },
     // 賞与は選べなくした（hidden）。前に記録したものの表示のために残している
     { id: "bonus", name: "賞与", color: "bonus", hidden: true },
     { id: "side", name: "副業", color: "side" },

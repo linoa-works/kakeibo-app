@@ -74,7 +74,7 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   await page.waitForTimeout(100);
   const fc = await page.evaluate(() => JSON.parse(localStorage.getItem('kakeibo.fixedCosts')));
   check('版1→payment null', fc.length === 1 && fc[0].payment === null);
-  check('新しいバックアップは版4', (await page.evaluate(() => Backup.create().version)) === 4);
+  check('新しいバックアップは版5', (await page.evaluate(() => Backup.create().version)) === 5);
 
   for (const w of [390, 768, 1280]) {
     await page.setViewportSize({ width: w, height: 900 });
