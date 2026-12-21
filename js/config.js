@@ -59,6 +59,7 @@ const APP_CONFIG = {
     { id: "beauty", name: "美容", color: "beauty", use: "variable" },
     { id: "oshi", name: "推し活", color: "oshi", use: "variable" },
     { id: "shopping", name: "買い物", color: "shopping", use: "variable" },
+    { id: "clothes", name: "衣服費", color: "clothes", use: "variable" },
     { id: "daily", name: "日用品", color: "daily", use: "variable" },
     { id: "rent", name: "家賃", color: "rent", use: "fixed" },
     { id: "utility", name: "光熱費", color: "utility", use: "both", monthly: true },
