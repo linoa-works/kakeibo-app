@@ -1874,6 +1874,7 @@ label {
   font-weight: 700;
 }
 
+.secondary-button:disabled,
 .text-button:disabled {
   color: var(--color-placeholder);
   text-decoration: none;

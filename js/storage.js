@@ -356,6 +356,11 @@ const Snapshots = {
   KEY: "snapshots",
   // 種類ごとに、とっておく数
   LIMITS: { update: 3, daily: 7, change: 10, undo: 2 },
+  // 控え全体の大きさの上限（文字数。ブラウザの保存の上限は 5MB くらいなので、その 1/5 まで）
+  // こえたら古い控えから消す（いちばん新しい控えは必ず残す）
+  MAX_SIZE: 1000000,
+  // 毎日の控えを取った日（画面を開くたびに控えを全部読まなくてすむように、日にちだけ別に覚えておく）
+  DAILY_KEY: "snapshotDailyDate",
 
   all() {
     const list = AppStorage.load(this.KEY, []);
@@ -383,11 +388,20 @@ const Snapshots = {
       const drop = new Set(ofKind.slice(0, Math.max(0, ofKind.length - limit)).map((item) => item.id));
       kept = kept.filter((item) => !drop.has(item.id));
     });
+    // 大きくなりすぎたら、古いものから消す
+    while (kept.length > 1 && JSON.stringify(kept).length > this.MAX_SIZE) kept = kept.slice(1);
     while (kept.length > 0) {
       if (AppStorage.save(this.KEY, kept)) return true;
       kept = kept.slice(1);
     }
     return false;
+  },
+
+  // いちばん新しい控えだけを残して、ほかを消す（「バックアップ」画面の「整理する」）。消した数を返す
+  clearOld() {
+    const list = this.all();
+    if (list.length <= 1) return 0;
+    return AppStorage.save(this.KEY, list.slice(-1)) ? list.length - 1 : 0;
   },
 
   // 開いたときに呼ぶ：更新のあと・その日はじめて、なら控えを取る
@@ -397,9 +411,12 @@ const Snapshots = {
       if (version !== null) this.take(`アプリの更新（${APP_CONFIG.version}）のとき`, "update");
       AppStorage.save("appVersion", APP_CONFIG.version);
     }
+    // 今日の控えをもう取っていたら、控えは読まない（ここが毎回いちばん重かった）
     const today = DateUtil.today();
+    if (AppStorage.load(this.DAILY_KEY, null) === today) return;
     const hasToday = this.all().some((item) => item.kind === "daily" && toLocalDate(item.takenAt) === today);
     if (!hasToday) this.take("毎日の自動の控え", "daily");
+    AppStorage.save(this.DAILY_KEY, today);
   },
 
   // ある控えの時点に戻す（戻す前の今のデータも、控えに取っておく）
@@ -408,6 +425,64 @@ const Snapshots = {
     if (!snapshot) return false;
     this.take("控えから戻す前", "undo");
     return Backup.KEYS.every((key) => AppStorage.save(key, snapshot.data[key] ?? Backup.EMPTY[key]));
+  },
+};
+
+/* ---------- 端末の中で使っている量（「バックアップ」画面の「端末の中の整理」） ----------
+   大きさは文字数で数える（ブラウザの保存の上限は、だいたい 500万文字＝5MB） */
+const StorageInfo = {
+  LIMIT: 5000000,
+  // このアプリが使っている名前。これ以外の「kakeibo.」で始まるものは、前の版の残り
+  KNOWN: ["records", "fixedCosts", "savings", "savingsGoal", "stickers", "snapshots", "appVersion", "inputPrefs", "lastBackupAt", "snapshotDailyDate"],
+
+  keys() {
+    const list = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(AppStorage.PREFIX)) list.push(key.slice(AppStorage.PREFIX.length));
+      }
+    } catch (error) {
+      return [];
+    }
+    return list;
+  },
+
+  sizeOf(key) {
+    try {
+      return (localStorage.getItem(AppStorage.PREFIX + key) || "").length + key.length;
+    } catch (error) {
+      return 0;
+    }
+  },
+
+  usage() {
+    const keys = this.keys();
+    const leftovers = keys.filter((key) => !this.KNOWN.includes(key));
+    return {
+      total: keys.reduce((sum, key) => sum + this.sizeOf(key), 0),
+      snapshots: this.sizeOf("snapshots"),
+      snapshotCount: Snapshots.all().length,
+      leftovers,
+    };
+  },
+
+  // 前の版の残りを消す
+  removeLeftovers() {
+    const leftovers = this.usage().leftovers;
+    leftovers.forEach((key) => {
+      try {
+        localStorage.removeItem(AppStorage.PREFIX + key);
+      } catch (error) {
+        // 消せなくても、アプリは動く
+      }
+    });
+    return leftovers.length;
+  },
+
+  // 1234567 → "1.2MB"、45678 → "45KB"
+  format(size) {
+    return size >= 1000000 ? `${(size / 1000000).toFixed(1)}MB` : `${Math.max(1, Math.round(size / 1000))}KB`;
   },
 };
 

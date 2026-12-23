@@ -144,6 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 renderCurrent();
                 renderSnapshots();
+                renderUsage();
                 toast("控えの時点のデータに戻しました");
               },
             },
@@ -154,6 +155,41 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
+  /* ---------- 端末の中の整理 ---------- */
+  function renderUsage() {
+    const usage = StorageInfo.usage();
+    const percent = Math.max(1, Math.round((usage.total / StorageInfo.LIMIT) * 100));
+    const row = (label, value) => h("li", { class: "line-row" }, h("span", {}, label), h("span", { class: "line-value" }, value));
+    document.getElementById("storage-usage").replaceChildren(
+      row("使っている量", `約${StorageInfo.format(usage.total)}（上限の${percent}%）`),
+      row("そのうち自動の控え", `約${StorageInfo.format(usage.snapshots)}・${usage.snapshotCount}個`),
+      usage.leftovers.length > 0 ? row("前の版の残り", `${usage.leftovers.length}個`) : null
+    );
+    // 消すものがないときは押せない
+    document.getElementById("storage-clean").disabled = usage.snapshotCount <= 1 && usage.leftovers.length === 0;
+  }
+
+  document.getElementById("storage-clean").addEventListener("click", async () => {
+    const before = StorageInfo.usage();
+    const ok = await askConfirm({
+      title: "古い控えを消しますか？",
+      message:
+        `いちばん新しい控え1つだけを残して、ほかの${Math.max(0, before.snapshotCount - 1)}個を消します。` +
+        (before.leftovers.length > 0 ? `前の版の残り（${before.leftovers.length}個）も消します。` : "") +
+        "\n記録・固定費・貯金・シールは消えません。消した控えの時点には戻せなくなります。",
+      okLabel: "消して軽くする",
+      danger: true,
+    });
+    if (!ok) return;
+    Snapshots.clearOld();
+    StorageInfo.removeLeftovers();
+    const after = StorageInfo.usage();
+    renderSnapshots();
+    renderUsage();
+    toast(`整理しました（約${StorageInfo.format(Math.max(0, before.total - after.total))}軽くなりました）`);
+  });
+
   renderCurrent();
   renderSnapshots();
+  renderUsage();
 });
