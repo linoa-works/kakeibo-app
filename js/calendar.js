@@ -2,6 +2,7 @@
    カレンダー画面（ノーマネーデー）
    - お金を使わなかった日（今日まで）には、自動でシールが貼られる
    - 日にちを押すと、画面の下から大きなシートが出て、その日の内訳が見られる
+     （シートを左右にスライドすると、前の日・次の日へ動ける）
      （ノーマネーデーなら、シールを貼り替えられる）
    - 数えるのは記録した支出だけ（収入・固定費は入れない）
    ========================================= */
@@ -36,13 +37,75 @@ document.addEventListener("DOMContentLoaded", () => {
     render();
   }
 
-  main.append(
-    monthNav(month, (ym) => {
-      month = ym;
-      render();
-    }),
-    content
+  const nav = monthNav(month, (ym) => {
+    month = ym;
+    render();
+  });
+  main.append(nav, content);
+
+  /* ---------- シートを左右にスライドして、前の日・次の日へ ----------
+     左へスライド → 次の日、右へスライド → 前の日。月をまたいだら、カレンダーもその月にする。
+     パソコンでは ← → キーでも動ける。 */
+  function moveDay(step) {
+    selected = DateUtil.shift(selected, step);
+    if (selected.slice(0, 7) !== month) {
+      month = selected.slice(0, 7);
+      nav.setMonth(month);
+    }
+    renderSheet(step);
+    render();
+  }
+
+  let swipe = null; // { x, y, id, horizontal }
+  let swiped = false; // スライドしたあとの「押した」は無視する
+  sheetBody.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    swipe = { x: event.clientX, y: event.clientY, id: event.pointerId, horizontal: null };
+    swiped = false;
+  });
+  sheetBody.addEventListener("pointermove", (event) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    // はじめの動きで、横か縦かを決める（縦ならシートの中のスクロール）
+    if (swipe.horizontal === null && Math.abs(dx) + Math.abs(dy) > 10) {
+      swipe.horizontal = Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (swipe.horizontal) {
+        sheetBody.setPointerCapture(event.pointerId);
+        sheetBody.classList.add("is-swiping");
+      }
+    }
+    if (swipe.horizontal) sheetBody.style.transform = `translateX(${dx * 0.5}px)`;
+  });
+  const endSwipe = (event, cancel) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const dx = event.clientX - swipe.x;
+    const horizontal = swipe.horizontal;
+    swipe = null;
+    sheetBody.classList.remove("is-swiping");
+    sheetBody.style.transform = "";
+    if (!horizontal) return;
+    swiped = true;
+    if (!cancel && Math.abs(dx) > 60) moveDay(dx < 0 ? 1 : -1);
+  };
+  sheetBody.addEventListener("pointerup", (event) => endSwipe(event, false));
+  sheetBody.addEventListener("pointercancel", (event) => endSwipe(event, true));
+  sheetBody.addEventListener(
+    "click",
+    (event) => {
+      if (!swiped) return;
+      swiped = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
+    true
   );
+  document.addEventListener("keydown", (event) => {
+    if (!sheet.isOpen() || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    if (event.target.closest?.("input, textarea, select")) return;
+    event.preventDefault();
+    moveDay(event.key === "ArrowLeft" ? -1 : 1);
+  });
   render();
 
   function render() {
@@ -177,7 +240,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- シートの中身（選んだ日の内訳・シールの貼り替え） ---------- */
-  function renderSheet() {
+  // from：前の日・次の日から来たとき（-1 か 1）。その向きから、中身がすっと入ってくる
+  function renderSheet(from = 0) {
     const today = DateUtil.today();
     const [, m, d] = selected.split("-").map(Number);
     const weekday = ["日", "月", "火", "水", "木", "金", "土"][new Date(selected.replaceAll("-", "/")).getDay()];
@@ -208,6 +272,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (list.length > 0 || incomes.length > 0) parts.push(h("p", { class: "note" }, "記録を押すと、修正・削除ができます。"));
     sheetBody.replaceChildren(...parts);
+    if (from !== 0) {
+      sheetBody.scrollTop = 0;
+      if (!prefersReducedMotion()) {
+        sheetBody.classList.remove("is-from-next", "is-from-prev");
+        void sheetBody.offsetWidth; // 動きを最初からやりなおす
+        sheetBody.classList.add(from > 0 ? "is-from-next" : "is-from-prev");
+      }
+      return;
+    }
     // 中身も、上から順にふわっと出す
     if (!prefersReducedMotion()) {
       [...sheetBody.children].forEach((child, index) => {

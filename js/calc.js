@@ -63,6 +63,13 @@ const DateUtil = {
     return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   },
 
+  // days 日ずらした日にち（"2026-12-31" と 1 → "2027-01-01"）
+  shift(text, days) {
+    const [year, month, day] = text.split("-").map(Number);
+    const date = new Date(year, month - 1, day + days);
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  },
+
   // "12/1"
   short(text) {
     const [, month, day] = text.split("-").map(Number);

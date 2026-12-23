@@ -2254,6 +2254,41 @@ button:active,
   padding: 6px 24px 24px;
 }
 
+/* シートの中は、縦のスクロールだけブラウザにまかせる（左右のスライドはカレンダーで前の日・次の日へ） */
+.day-sheet-body {
+  touch-action: pan-y;
+}
+
+.day-sheet-body.is-swiping {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.day-sheet-body.is-from-next {
+  animation: sheet-from-next 0.28s var(--ease-out-expo);
+}
+
+.day-sheet-body.is-from-prev {
+  animation: sheet-from-prev 0.28s var(--ease-out-expo);
+}
+
+@keyframes sheet-from-next {
+  from { opacity: 0; transform: translateX(36px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sheet-from-prev {
+  from { opacity: 0; transform: translateX(-36px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-sheet-body.is-from-next,
+  .day-sheet-body.is-from-prev {
+    animation: none;
+  }
+}
+
 .day-sheet-lead {
   margin: 0;
   font-size: 20px;

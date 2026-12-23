@@ -319,13 +319,20 @@ function monthNav(ym, onChange) {
     history.replaceState(null, "", `?month=${current}`);
     onChange(current);
   };
-  return h(
+  const nav = h(
     "div",
     { class: "month-nav" },
     h("button", { class: "round-button is-small", type: "button", "aria-label": "前の月", onclick: () => go(-1) }, icon("chevronLeft")),
     label,
     h("button", { class: "round-button is-small", type: "button", "aria-label": "次の月", onclick: () => go(1) }, icon("chevronRight"))
   );
+  // ボタンを押さずに月を変えたとき（カレンダーのシートで次の月の日へ進んだときなど）に、表示だけ合わせる
+  nav.setMonth = (next) => {
+    current = next;
+    label.textContent = Month.label(current);
+    history.replaceState(null, "", `?month=${current}`);
+  };
+  return nav;
 }
 
 // アドレスの ?month= を読む（なければ今月）
