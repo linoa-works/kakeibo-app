@@ -62,16 +62,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (rows.length === 0) {
       return h("section", { class: "card" }, title, balance, h("p", { class: "note" }, "この月の支出はまだありません。"));
     }
-    // 円グラフのまん中に、収入と支出の差額を出す（グラフが読めないときは出さない）
-    const center = Charts.isReady()
-      ? h(
-          "div",
-          { class: "donut-center", "aria-hidden": "true" },
-          h("span", { class: "donut-center-label" }, "収入 − 支出"),
-          h("span", { class: "donut-center-value" + (summary.remain < 0 ? " is-minus" : "") }, Money.format(summary.remain)),
-          h("span", { class: "donut-center-label" }, summary.remain < 0 ? "赤字です" : "黒字です")
-        )
-      : null;
+    // 円グラフのまん中に、収入と支出の差額を出す（グラフが読めなかったときは消す）
+    const center = h(
+      "div",
+      { class: "donut-center", "aria-hidden": "true" },
+      h("span", { class: "donut-center-label" }, "収入 − 支出"),
+      h("span", { class: "donut-center-value" + (summary.remain < 0 ? " is-minus" : "") }, Money.format(summary.remain)),
+      h("span", { class: "donut-center-label" }, summary.remain < 0 ? "赤字です" : "黒字です")
+    );
+    Charts.whenReady(() => {}, () => center.remove());
     return h(
       "section",
       { class: "card" },

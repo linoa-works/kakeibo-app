@@ -16,7 +16,8 @@
   <!-- 字体（Google Fonts・無料） -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+  <!-- 字体が届くのを待たずに画面を出す（届いたら字体が切りかわる。電波が弱いときに画面が出ないのを防ぐ） -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
   <!-- ?v= のあとの数字は、アプリの版（js/config.js の version）と同じにする。変えると、スマホが新しいファイルを読み直す -->
   <link rel="stylesheet" href="css/style.css?v=1.21.0">
 </head>
@@ -24,8 +25,9 @@
   <main class="main" id="savings">
     <!-- 中身は js/savings.js が作ります -->
   </main>
-  <!-- グラフ用のライブラリ（Chart.js・無料。バージョンを固定） -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- グラフ用のライブラリ（Chart.js・無料。バージョンを固定）
+       async：届くのを待たずに画面を作る。届いたら js/charts.js がグラフを描く -->
+  <script id="chart-lib" async src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onload="this.dataset.state='loaded'" onerror="this.dataset.state='failed'"></script>
   <script src="js/config.js?v=1.21.0"></script>
   <script src="js/storage.js?v=1.21.0"></script>
   <script src="js/calc.js?v=1.21.0"></script>

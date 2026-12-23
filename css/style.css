@@ -1121,6 +1121,32 @@ label {
   margin: 16px 0;
 }
 
+/* Chart.js が届くまでのあいだ（場所だけとっておく。描く前の canvas ははばが広いので隠す） */
+.chart-box.is-loading canvas {
+  display: none;
+}
+
+.chart-box.is-loading::before {
+  content: "グラフを読み込み中…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-sub);
+  font-size: 13px;
+}
+
+/* 円グラフは、うすい輪を出しておく（まん中の数字はそのまま見える） */
+.chart-box.is-donut.is-loading::before {
+  content: "";
+  inset: 50% auto auto 50%;
+  width: 200px;
+  height: 200px;
+  translate: -50% -50%;
+  border: 28px solid var(--color-line);
+  border-radius: 50%;
+}
+
 .legend-list .line-row {
   font-size: 16px;
 }

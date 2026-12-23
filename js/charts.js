@@ -15,6 +15,17 @@ const Charts = {
     return typeof window.Chart === "function";
   },
 
+  // Chart.js が届いたら fn を呼ぶ（届かなかったら onFail）。
+  // Chart.js は async で読むので、画面を作るときにはまだ届いていないことがある
+  whenReady(fn, onFail) {
+    if (this.isReady()) return fn();
+    const script = document.getElementById("chart-lib");
+    // もう読み終わっている（または失敗している）なら、待たない
+    if (!script || script.dataset.state) return onFail();
+    script.addEventListener("load", () => (this.isReady() ? fn() : onFail()), { once: true });
+    script.addEventListener("error", onFail, { once: true });
+  },
+
   // 全部のグラフに共通の設定
   setupDefaults() {
     if (!this.isReady() || this.defaultsDone) return;
@@ -34,16 +45,26 @@ const Charts = {
     const canvas = h("canvas", { role: "img", "aria-label": label });
     const element = h("div", { class: className }, canvas);
     let chart = null;
+    let latest = null; // まだ Chart.js が届いていないあいだに頼まれた、いちばん新しいグラフ
+    const fail = () => {
+      element.classList.remove("is-loading");
+      element.replaceChildren(h("p", { class: "note" }, "グラフを読み込めませんでした（電波が弱いときなど）。数字は下の表で見られます。"));
+    };
+    const render = (config) => {
+      this.setupDefaults();
+      if (chart) chart.destroy();
+      element.classList.remove("is-loading");
+      chart = new Chart(canvas, config);
+    };
     return {
       element,
       draw: (config) => {
-        if (!this.isReady()) {
-          element.replaceChildren(h("p", { class: "note" }, "グラフを読み込めませんでした（電波が弱いときなど）。数字は下の表で見られます。"));
-          return;
-        }
-        this.setupDefaults();
-        if (chart) chart.destroy();
-        chart = new Chart(canvas, config);
+        if (this.isReady()) return render(config);
+        // 届くまでは場所だけとっておき、届いたらいちばん新しいグラフを描く
+        const waiting = latest !== null;
+        latest = config;
+        element.classList.add("is-loading");
+        if (!waiting) this.whenReady(() => render(latest), fail);
       },
     };
   },
