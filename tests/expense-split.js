@@ -9,6 +9,8 @@ const BASE = 'http://localhost:8765/';
   await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
   await ctx.route('https://cdnjs.cloudflare.com/**', r => r.abort());
   const p = await ctx.newPage();
+  // 12月25日を「まだ先の日」として確かめるので、今日を 2026年12月10日に固定する
+  await p.clock.setFixedTime(new Date('2026-12-10T12:00:00'));
   p.on('pageerror', e => errors.push(e.message));
   await p.goto(BASE + 'index.html');
   await p.evaluate(() => {
