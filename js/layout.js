@@ -400,6 +400,7 @@ function askConfirm({ title, message = "", okLabel = "OK", cancelLabel = "やめ
 
 /**
  * 金額を入れてもらう画面。入れた金額（数字）を返す。やめたときは null
+ * 水道代のように請求がない月もあるので、0円も入れられる（空のままは入れられない）
  * 使い方：const amount = await askAmount({ title: "12月の光熱費", value: 8600 });
  */
 function askAmount({ title, message = "", value = null, okLabel = "保存する" }) {
@@ -412,7 +413,7 @@ function askAmount({ title, message = "", value = null, okLabel = "保存する"
       inputmode: "numeric",
       autocomplete: "off",
       placeholder: "例：8,600",
-      value: value ? value.toLocaleString("ja-JP") : "",
+      value: value === null ? "" : value.toLocaleString("ja-JP"),
       "aria-label": "金額（円）",
     });
     const error = h("p", { class: "field-error", hidden: true });
@@ -449,7 +450,7 @@ function askAmount({ title, message = "", value = null, okLabel = "保存する"
       event.preventDefault();
       const amount = Money.parse(input.value);
       let message = "";
-      if (amount === null || amount === 0) message = "金額を入力してください（1円以上）。";
+      if (amount === null) message = "金額を入力してください（請求がない月は 0）。";
       else if (amount > APP_CONFIG.maxAmount) message = `金額は${APP_CONFIG.maxAmount.toLocaleString("ja-JP")}円までで入力してください。`;
       if (message) {
         error.textContent = message;

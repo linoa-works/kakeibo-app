@@ -178,7 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function monthAmount(item) {
     if (!item.monthly) return h("span", { class: "line-value" }, Money.format(item.amount));
     const enter = async () => {
-      const amount = await askAmount({ title: `${Month.label(month)}の${item.name}`, message: "この月の金額を入れてください。", value: item.needsAmount ? null : item.amount });
+      const amount = await askAmount({ title: `${Month.label(month)}の${item.name}`, message: "この月の金額を入れてください。請求がない月は 0 でOKです。", value: item.needsAmount ? null : item.amount });
       if (amount === null) return;
       if (!FixedCosts.setMonthAmount(item.id, month, amount)) return notify("保存できませんでした");
       toast(`${item.name}：${Money.format(amount)} を入れました`);
@@ -261,7 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
       nameError.textContent = "名前を入力してください。";
       const monthly = monthlyBox.checked;
       let amountMessage = "";
-      if (monthly && amount === null) amountMessage = ""; // 毎月入力のものは、あとから入れてもよい
+      if (monthly && (amount === null || amount === 0)) amountMessage = ""; // 毎月入力のものは、あとから入れてもよい。請求がない月は0円でもよい
       else if (amount === null || amount === 0) amountMessage = "金額を入力してください（1円以上）。";
       else if (amount > APP_CONFIG.maxAmount) amountMessage = `金額は${APP_CONFIG.maxAmount.toLocaleString("ja-JP")}円までで入力してください。`;
       amountError.textContent = amountMessage;

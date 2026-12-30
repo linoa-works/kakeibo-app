@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function fixedAmount(item, ym) {
     if (!item.monthly) return h("span", { class: "line-value" }, Money.format(item.amount));
     const enter = async () => {
-      const amount = await askAmount({ title: `${Month.label(ym)}の${item.name}`, message: "この月の金額を入れてください。", value: item.needsAmount ? null : item.amount });
+      const amount = await askAmount({ title: `${Month.label(ym)}の${item.name}`, message: "この月の金額を入れてください。請求がない月は 0 でOKです。", value: item.needsAmount ? null : item.amount });
       if (amount === null) return;
       if (!FixedCosts.setMonthAmount(item.id, ym, amount)) {
         notify("保存できませんでした");
