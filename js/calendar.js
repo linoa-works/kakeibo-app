@@ -234,8 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
         StickerArt.element("nmd", "sticker", -6),
         h("span", { class: "nmd-summary-text" }, h("span", { class: "nmd-summary-title" }, isThisMonth ? "今月のNMD" : `${mon}月のNMD`), h("span", { class: "nmd-summary-sub" }, sub)),
         h("span", { class: "nmd-summary-count", "aria-label": `${nmdCount}日` }, nmdCount, h("span", {}, "日"))
-      ),
-      h("p", { class: "note" }, "日にちを押すと、その日の内訳が出ます。")
+      )
     );
   }
 
@@ -270,7 +269,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (incomes.length > 0) {
       parts.push(h("h3", { class: "card-subtitle" }, "この日の収入"), h("div", { class: "record-list" }, incomes.map(recordRow)));
     }
-    if (list.length > 0 || incomes.length > 0) parts.push(h("p", { class: "note" }, "記録を押すと、修正・削除ができます。"));
     sheetBody.replaceChildren(...parts);
     if (from !== 0) {
       sheetBody.scrollTop = 0;

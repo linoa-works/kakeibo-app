@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
       { class: "card" },
       h("div", { class: "card-head" }, h("h2", { class: "card-title" }, "変動費の一覧（固定費を除く）"), expenses.length > 1 ? sortButton : null),
       expenses.length === 0 ? h("p", { class: "note" }, "この月の支出の記録はまだありません。") : h("div", { class: "record-list" }, sorted.map(recordRow)),
-      expenses.length > 0 ? h("p", { class: "note" }, `${expenses.length}件・合計 ${Money.format(summary.variableExpense)}。記録を押すと、修正・削除ができます。`) : null
+      expenses.length > 0 ? h("p", { class: "note" }, `${expenses.length}件・合計 ${Money.format(summary.variableExpense)}`) : null
     );
   }
 

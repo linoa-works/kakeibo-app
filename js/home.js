@@ -70,8 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
         summary.fixedList.map((item) => h("li", { class: "line-row" }, fixedCostName(item), fixedAmount(item, ym)))
       ),
       h("div", { class: "line-row is-total" }, h("span", {}, "固定費合計"), h("span", { class: "line-value" }, Money.format(summary.fixedTotal))),
-      missing.length > 0 ? h("p", { class: "fixed-warning" }, `${missing.map((item) => item.name).join("・")}の${Month.label(ym)}の金額が、まだ入っていません。入れるまでは0円で数えています。`) : null,
-      h("p", { class: "note" }, "毎月、入力しなくても支出と残高に自動で含まれます。通常の記録とは別なので、二重に数えることはありません。")
+      missing.length > 0 ? h("p", { class: "fixed-warning" }, `${missing.map((item) => item.name).join("・")}の${Month.label(ym)}の金額が、まだ入っていません。入れるまでは0円で数えています。`) : null
     );
   }
 
@@ -107,8 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
             h("span", { class: "pay-split-item is-variable" }, h("span", { class: "pay-split-name" }, "変動費"), h("b", {}, Money.format(summary.variableExpense)))
           )
         : null,
-      paymentSplitList(summary),
-      summary.expense > 0 ? h("p", { class: "note" }, "棒の長さは、この月の支出全体に対する割合です。クレカ・電子マネーも、使った日に支出として数えます（後の引き落としで二重に数えません）。") : null
+      paymentSplitList(summary)
     );
   }
 
