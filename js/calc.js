@@ -156,14 +156,22 @@ const Summary = {
     const fixedTotal = fixedList.reduce((sum, item) => sum + item.amount, 0);
     const expense = variableExpense + fixedTotal;
 
-    // 支払い方法別（記録した支出だけ。固定費の支払い方法は表示するだけで、ここには入れない）
+    // 支払い方法別（記録した支出だけ。固定費は下の byFixedPayment で別に数える）
     const byPayment = {};
     APP_CONFIG.payments.forEach((payment) => (byPayment[payment.id] = 0));
     records
       .filter((r) => r.type === "expense" && r.payment in byPayment)
       .forEach((r) => (byPayment[r.payment] += r.amount));
 
-    return { records, fixedList, income, variableExpense, fixedTotal, expense, remain: income - expense, byPayment };
+    // 固定費の支払い方法別（金額がまだ入っていない「毎月金額が変わる」固定費は 0円。支払い方法のない古いデータは ""）
+    const byFixedPayment = {};
+    APP_CONFIG.fixedPayments.forEach((payment) => (byFixedPayment[payment.id] = 0));
+    fixedList.forEach((item) => {
+      const key = item.payment in byFixedPayment ? item.payment : "";
+      byFixedPayment[key] = (byFixedPayment[key] || 0) + item.amount;
+    });
+
+    return { records, fixedList, income, variableExpense, fixedTotal, expense, remain: income - expense, byPayment, byFixedPayment };
   },
 
   // カテゴリ別の支出（固定費も、そのカテゴリに入れる）。多い順

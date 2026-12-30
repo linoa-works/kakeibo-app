@@ -117,13 +117,23 @@ function fixedCostName(item) {
  * withMeter が true なら、支出全体に対する割合の棒も出す
  */
 function paymentList(summary, withMeter) {
-  const used = APP_CONFIG.payments.filter((payment) => summary.byPayment[payment.id] > 0);
+  return paymentMeterList(APP_CONFIG.payments, summary.byPayment, summary.expense, withMeter, "この月の支出の記録はまだありません。");
+}
+
+// 固定費の支払い方法別（棒は支出全体に対する割合）。支払い方法のない古い固定費は「支払い方法なし」
+function fixedPaymentList(summary) {
+  return paymentMeterList([...APP_CONFIG.fixedPayments, { id: "", name: "支払い方法なし" }], summary.byFixedPayment, summary.expense, true, "この月の固定費はありません。");
+}
+
+// 支払い方法ごとの金額の一覧（0円の支払い方法は出さない）
+function paymentMeterList(payments, totals, expense, withMeter, emptyText) {
+  const used = payments.filter((payment) => totals[payment.id] > 0);
   if (used.length === 0) {
-    return h("p", { class: "note" }, "この月の支出の記録はまだありません。");
+    return h("p", { class: "note" }, emptyText);
   }
   const rows = used.map((payment) => {
-    const amount = summary.byPayment[payment.id];
-    const ratio = summary.expense > 0 ? Math.min(amount / summary.expense, 1) : 0;
+    const amount = totals[payment.id];
+    const ratio = expense > 0 ? Math.min(amount / expense, 1) : 0;
     return h(
       "li",
       { class: "meter-row" },

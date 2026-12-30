@@ -52,9 +52,10 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   check('追加の初期値', (await page.inputValue('#fixed-payment')) === 'bank');
   await page.screenshot({ path: SHOTS + '/p-fixed.png', fullPage: true });
 
+  // 変動費の支払い方法別は内訳に、固定費の支払い方法別はホームに出る
+  await page.goto(BASE + 'breakdown.html?month=2026-12');
+  const rows = await page.$$eval('section.card:has(h2:text("支払い方法別の支出（変動費）")) .line-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
   await page.goto(BASE + 'index.html?month=2026-12');
-  const rows = await page.$$eval('section.card:has(h2:text("支払い方法別の支出")) .line-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
-  console.log(rows.join('\n'));
   check('クレカは記録だけ 21,420', rows.some(t => t.includes('クレカ') && t.includes('¥21,420')));
   check('電子マネー 2,034', rows.some(t => t.includes('電子マネー') && t.includes('¥2,034')));
   check('口座引き落としの行はない', !rows.some(t => t.includes('口座')));

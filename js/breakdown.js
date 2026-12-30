@@ -120,9 +120,9 @@ document.addEventListener("DOMContentLoaded", () => {
     return h(
       "section",
       { class: "card" },
-      h("h2", { class: "card-title" }, "支払い方法別の支出"),
+      h("h2", { class: "card-title" }, "支払い方法別の支出（変動費）"),
       paymentList(summary, true),
-      summary.variableExpense > 0 ? h("p", { class: "note" }, "固定費はここには入りません。棒の長さは、この月の支出全体（固定費をふくむ）に対する割合です。") : null
+      summary.variableExpense > 0 ? h("p", { class: "note" }, "入力画面で記録した支出の合計です（固定費は入りません）。クレカ・電子マネーも、使った日に数えます。棒の長さは、この月の支出全体（固定費をふくむ）に対する割合です。") : null
     );
   }
 
