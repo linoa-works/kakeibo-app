@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function render() {
     const summary = Summary.month(month);
     const categoryBox = Charts.box(`${Month.label(month)}のカテゴリ別の支出のグラフ`, "chart-box is-donut");
-    content.replaceChildren(categoryCard(summary, categoryBox), paymentCard(summary), variableCard(summary));
+    content.replaceChildren(categoryCard(summary, categoryBox), variableCard(summary));
 
     // グラフは画面に置いてから描く。輪のカテゴリを押しても、そのカテゴリのシートが出る
     const rows = Summary.byCategory(month);
@@ -112,17 +112,6 @@ document.addEventListener("DOMContentLoaded", () => {
       item("収入", summary.income, "", incomeSplit(summary)),
       item("支出", summary.expense, "", expenseSplit(summary)),
       item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
-    );
-  }
-
-  /* ---------- 支払い方法別の支出（棒は支出全体に対する割合） ---------- */
-  function paymentCard(summary) {
-    return h(
-      "section",
-      { class: "card" },
-      h("h2", { class: "card-title" }, "支払い方法別の支出（変動費）"),
-      paymentList(summary, true),
-      summary.variableExpense > 0 ? h("p", { class: "note" }, "入力画面で記録した支出の合計です（固定費は入りません）。クレカ・電子マネーも、使った日に数えます。棒の長さは、この月の支出全体（固定費をふくむ）に対する割合です。") : null
     );
   }
 

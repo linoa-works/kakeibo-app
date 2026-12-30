@@ -116,34 +116,33 @@ function fixedCostName(item) {
  * 支払い方法別の支出の一覧（ホーム・内訳で使う）
  * withMeter が true なら、支出全体に対する割合の棒も出す
  */
-function paymentList(summary, withMeter) {
-  return paymentMeterList(APP_CONFIG.payments, summary.byPayment, summary.expense, withMeter, "この月の支出の記録はまだありません。");
-}
-
-// 固定費の支払い方法別（棒は支出全体に対する割合）。支払い方法のない古い固定費は「支払い方法なし」
-function fixedPaymentList(summary) {
-  return paymentMeterList([...APP_CONFIG.fixedPayments, { id: "", name: "支払い方法なし" }], summary.byFixedPayment, summary.expense, true, "この月の固定費はありません。");
-}
-
-// 支払い方法ごとの金額の一覧（0円の支払い方法は出さない）
-function paymentMeterList(payments, totals, expense, withMeter, emptyText) {
-  const used = payments.filter((payment) => totals[payment.id] > 0);
-  if (used.length === 0) {
-    return h("p", { class: "note" }, emptyText);
+function paymentSplitList(summary) {
+  const rows = Summary.paymentRows(summary);
+  if (rows.length === 0) {
+    return h("p", { class: "note" }, "この月の支出はまだありません。");
   }
-  const rows = used.map((payment) => {
-    const amount = totals[payment.id];
-    const ratio = expense > 0 ? Math.min(amount / expense, 1) : 0;
-    return h(
-      "li",
-      { class: "meter-row" },
-      h("div", { class: "line-row" }, h("span", {}, payment.name), h("span", { class: "line-value" }, Money.format(amount))),
-      withMeter
-        ? h("div", { class: "meter", role: "img", "aria-label": `支出全体の${Math.round(ratio * 100)}%` }, h("span", { class: "meter-bar", style: { width: `max(${(ratio * 100).toFixed(1)}%, 8px)` } }))
-        : null
-    );
-  });
-  return h("ul", { class: "plain-list" }, rows);
+  const percent = (amount) => (summary.expense > 0 ? (amount / summary.expense) * 100 : 0);
+  // 0円でなければ、細くても見えるように最低 6px
+  const segment = (amount, className) => (amount > 0 ? h("span", { class: `meter-segment ${className}`, style: { width: `max(${percent(amount).toFixed(1)}%, 6px)` } }) : null);
+  const part = (name, amount, className) => (amount > 0 ? h("span", { class: `pay-split-item ${className}` }, h("span", { class: "pay-split-name" }, name), h("b", {}, Money.format(amount))) : null);
+  return h(
+    "ul",
+    { class: "plain-list" },
+    rows.map((row) =>
+      h(
+        "li",
+        { class: "meter-row" },
+        h("div", { class: "line-row" }, h("span", {}, row.name), h("span", { class: "line-value" }, Money.format(row.total))),
+        h(
+          "div",
+          { class: "meter is-split", role: "img", "aria-label": `支出全体の${Math.round(percent(row.total))}%（固定費${Money.format(row.fixed)}・変動費${Money.format(row.variable)}）` },
+          segment(row.fixed, "is-fixed"),
+          segment(row.variable, "is-variable")
+        ),
+        h("p", { class: "pay-split" }, part("固定", row.fixed, "is-fixed"), part("変動", row.variable, "is-variable"))
+      )
+    )
+  );
 }
 
 // 支出の内わけ（固定支出・変動支出）。ホームと内訳の「支出」の箱の中に出す

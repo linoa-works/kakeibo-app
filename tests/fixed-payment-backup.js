@@ -52,13 +52,12 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   check('追加の初期値', (await page.inputValue('#fixed-payment')) === 'bank');
   await page.screenshot({ path: SHOTS + '/p-fixed.png', fullPage: true });
 
-  // 変動費の支払い方法別は内訳に、固定費の支払い方法別はホームに出る
-  await page.goto(BASE + 'breakdown.html?month=2026-12');
-  const rows = await page.$$eval('section.card:has(h2:text("支払い方法別の支出（変動費）")) .line-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  // ホームの支払い方法別：変動費（記録）は「変動」、固定費は「固定」に分けて出る
   await page.goto(BASE + 'index.html?month=2026-12');
-  check('クレカは記録だけ 21,420', rows.some(t => t.includes('クレカ') && t.includes('¥21,420')));
-  check('電子マネー 2,034', rows.some(t => t.includes('電子マネー') && t.includes('¥2,034')));
-  check('口座引き落としの行はない', !rows.some(t => t.includes('口座')));
+  const rows = await page.$$eval('section.card:has(h2:text-is("支払い方法別の支出")) .meter-row', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  check('クレカの変動は記録だけ 21,420', rows.some(t => t.startsWith('クレカ') && t.includes('変動 ¥21,420')), rows.join(' | '));
+  check('電子マネーの変動 2,034', rows.some(t => t.startsWith('電子マネー') && t.includes('変動 ¥2,034')));
+  check('口座引き落としは固定だけ', rows.some(t => t.startsWith('口座引き落とし') && t.includes('固定') && !t.includes('変動')));
   const fixedText = await page.textContent('section.card:has(h2:text("固定費"))');
   check('固定費に支払い方法を表示', fixedText.includes('口座引き落とし') && fixedText.includes('クレカ') && fixedText.includes('電子マネー'), fixedText.replace(/\s+/g,' '));
   check('残りは変わらない', (await page.textContent('.summary-value')) === '¥170,092');

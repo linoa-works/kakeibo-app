@@ -174,6 +174,23 @@ const Summary = {
     return { records, fixedList, income, variableExpense, fixedTotal, expense, remain: income - expense, byPayment, byFixedPayment };
   },
 
+  // 支払い方法別の支出（固定費と変動費を分けて持つ）。0円の支払い方法は入れない
+  // 並びは、入力の支払い方法 → 固定費だけの支払い方法（口座引き落としなど）→ 支払い方法のない古い固定費
+  paymentRows(summary) {
+    const list = [...APP_CONFIG.payments];
+    APP_CONFIG.fixedPayments.forEach((payment) => {
+      if (!list.some((item) => item.id === payment.id)) list.push(payment);
+    });
+    list.push({ id: "", name: "支払い方法なし" });
+    return list
+      .map((payment) => {
+        const fixed = summary.byFixedPayment[payment.id] || 0;
+        const variable = summary.byPayment[payment.id] || 0;
+        return { id: payment.id, name: payment.name, fixed, variable, total: fixed + variable };
+      })
+      .filter((row) => row.total > 0);
+  },
+
   // カテゴリ別の支出（固定費も、そのカテゴリに入れる）。多い順
   byCategory(ym) {
     const totals = new Map();

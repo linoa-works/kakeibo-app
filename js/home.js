@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
       summaryCard(summary, ym),
       h("a", { class: "primary-button", href: "input.html" }, "＋ 支出・収入を入力する"),
       fixedCard(summary, ym),
-      fixedPaymentCard(summary),
+      paymentCard(summary),
       savingsCard(),
     ];
     content.replaceChildren(...parts.filter(Boolean));
@@ -93,14 +93,22 @@ document.addEventListener("DOMContentLoaded", () => {
       : h("button", { type: "button", class: "amount-button", onclick: enter, "aria-label": `${item.name} ${Money.format(item.amount)}（押すと金額を変えられます）` }, Money.format(item.amount));
   }
 
-  /* ---------- 支払い方法別の固定費（棒は支出全体に対する割合。変動費の支払い方法別は内訳にある） ---------- */
-  function fixedPaymentCard(summary) {
+  /* ---------- 支払い方法別の支出（棒は支出全体に対する割合。固定費と変動費で色を分ける） ---------- */
+  function paymentCard(summary) {
     return h(
       "section",
       { class: "card" },
-      h("h2", { class: "card-title" }, "支払い方法別の固定費"),
-      fixedPaymentList(summary),
-      summary.fixedTotal > 0 ? h("p", { class: "note" }, "固定費の編集で選んだ支払い方法ごとの合計です。棒の長さは、この月の支出全体（変動費をふくむ）に対する割合です。") : null
+      h("h2", { class: "card-title" }, "支払い方法別の支出"),
+      summary.expense > 0
+        ? h(
+            "p",
+            { class: "pay-split is-legend" },
+            h("span", { class: "pay-split-item is-fixed" }, h("span", { class: "pay-split-name" }, "固定費"), h("b", {}, Money.format(summary.fixedTotal))),
+            h("span", { class: "pay-split-item is-variable" }, h("span", { class: "pay-split-name" }, "変動費"), h("b", {}, Money.format(summary.variableExpense)))
+          )
+        : null,
+      paymentSplitList(summary),
+      summary.expense > 0 ? h("p", { class: "note" }, "棒の長さは、この月の支出全体に対する割合です。クレカ・電子マネーも、使った日に支出として数えます（後の引き落としで二重に数えません）。") : null
     );
   }
 

@@ -59,8 +59,8 @@
   --cat-souvenir: #ecb9a3;
   --cat-invest: #dccba8;
   --cat-tax: #b4bfd0;
-  --split-fixed: #f0d27a;          /* 内わけ「固定」の色（淡い黄色） */
-  --split-variable: #e4a3b0;       /* 内わけ「変動」の色（ローズ） */
+  --split-fixed: #f6e1a6;          /* 内わけ「固定」の色（淡いバター色） */
+  --split-variable: #f3c9d1;       /* 内わけ「変動」の色（淡いローズ） */
   --cat-other: #e6e8ee;
 
   /* カレンダーの色 */
@@ -2766,7 +2766,77 @@ body[data-page="input"] .edit-banner {
 /* 内わけの名前：カテゴリの色を、読みやすいように少し濃くして使う */
 .split-name {
   font-weight: 700;
-  color: color-mix(in srgb, var(--split-color) 62%, var(--color-strong));
+  color: color-mix(in srgb, var(--split-color) 45%, var(--color-strong));
+}
+
+/* 支払い方法別の棒：1本の中を、固定費と変動費で色分けする */
+.meter.is-split {
+  display: flex;
+}
+
+.meter-segment {
+  display: block;
+  height: 100%;
+  flex: none;
+}
+
+.meter-segment.is-fixed {
+  background: var(--split-fixed);
+}
+
+.meter-segment.is-variable {
+  background: var(--split-variable);
+}
+
+/* 棒の下の「固定 ¥○ 変動 ¥○」（1行。入りきらないときだけ折り返す） */
+.pay-split {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-sub);
+}
+
+.pay-split.is-legend {
+  margin: -4px 0 12px;
+  font-size: 13px;
+}
+
+.pay-split-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* 色の丸をつけて、棒の色と対応させる */
+.pay-split-name::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--split-color);
+}
+
+.pay-split-item.is-fixed {
+  --split-color: var(--split-fixed);
+}
+
+.pay-split-item.is-variable {
+  --split-color: var(--split-variable);
+}
+
+.pay-split-name {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--split-color) 45%, var(--color-strong));
+}
+
+.pay-split b {
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .expense-split b {
