@@ -28,7 +28,7 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   });
   await p.goto('http://localhost:8765/breakdown.html?month=2026-12'); await p.waitForTimeout(500);
   const vals = await p.$$eval('.balance-value', e => e.map(x => x.textContent));
-  check('12月 収入/支出/差額', vals.join(' ') === '¥282,390 ¥112,298 ¥170,092', vals.join(' '));
+  check('12月 収入/支出（差額の枠はない）', vals.join(' ') === (CHART ? '¥282,390 ¥112,298' : '¥282,390 ¥112,298 ¥170,092'), vals.join(' '));
   check('12月 真ん中', (await p.textContent('.donut-center-value')) === '¥170,092');
   // 元データから別に計算
   const indep = await p.evaluate(() => {
@@ -40,7 +40,7 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
   await p.screenshot({ path: SHOTS + '/b-plus.png' });
   await p.click('[aria-label="前の月"]'); await p.waitForTimeout(400);
   const v11 = await p.$$eval('.balance-value', e => e.map(x => x.textContent));
-  check('11月 赤字', v11.join(' ') === '¥50,000 ¥69,344 −¥19,344' && (await p.textContent('.donut-center')).includes('赤字'), v11.join(' '));
+  check('11月 赤字', v11.join(' ') === (CHART ? '¥50,000 ¥69,344' : '¥50,000 ¥69,344 −¥19,344') && (await p.textContent('.donut-center')).includes('赤字'), v11.join(' '));
   check('11月 真ん中は赤', await p.$eval('.donut-center-value', e => e.classList.contains('is-minus')));
   await p.screenshot({ path: SHOTS + '/b-minus.png' });
   await p.click('[aria-label="前の月"]'); await p.waitForTimeout(300);
@@ -51,5 +51,10 @@ const CHART = CHART_PATH ? fs.readFileSync(CHART_PATH) : null;
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check('はみ出しなし ' + w, over <= 0, over);
   }
+  // グラフが読めなかったとき：まん中の差額のかわりに、差額の枠を出す
+  await p.route('https://cdnjs.cloudflare.com/**', r => r.abort());
+  await p.goto('http://localhost:8765/breakdown.html?month=2026-12'); await p.waitForTimeout(300);
+  const vf = await p.$$eval('.balance-value', e => e.map(x => x.textContent));
+  check('グラフなしなら差額の枠', vf.join(' ') === '¥282,390 ¥112,298 ¥170,092' && !(await p.isVisible('.donut-center')), vf.join(' '));
   console.log(res.join('\n')); console.log('ERRORS:', errors.join('\n') || 'なし'); await b.close();
 })();

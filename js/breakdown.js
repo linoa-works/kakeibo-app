@@ -58,7 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function categoryCard(summary, chartBox) {
     const rows = Summary.byCategory(month);
     const title = h("h2", { class: "card-title" }, `カテゴリ別内訳（支出 ${Money.format(summary.expense)}）`);
-    const balance = balanceRow(summary);
+    // 差額は円グラフのまん中に出すので、ここには出さない（円グラフがないときだけ出す）
+    const balance = balanceRow(summary, rows.length === 0);
     if (rows.length === 0) {
       return h("section", { class: "card" }, title, balance, h("p", { class: "note" }, "この月の支出はまだありません。"));
     }
@@ -70,7 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
       h("span", { class: "donut-center-value" + (summary.remain < 0 ? " is-minus" : "") }, Money.format(summary.remain)),
       h("span", { class: "donut-center-label" }, summary.remain < 0 ? "赤字です" : "黒字です")
     );
-    Charts.whenReady(() => {}, () => center.remove());
+    // グラフが読めなかったときは、まん中の差額を消して、差額の枠を出す
+    // （すでに読めないと分かっているときは、画面に置く前にここが動くので、消すのではなく隠す）
+    Charts.whenReady(() => {}, () => {
+      center.hidden = true;
+      balance.append(diffItem(summary));
+    });
     return h(
       "section",
       { class: "card" },
@@ -103,15 +109,22 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // 収入・支出・差額を横にならべる
-  function balanceRow(summary) {
-    const item = (label, amount, className = "", extra = null) => h("div", { class: "balance-item " + className }, h("span", { class: "balance-label" }, label), h("span", { class: "balance-value" }, Money.format(amount)), extra);
+  // 収入・支出（withDiff のときは差額も）を横にならべる
+  function balanceItem(label, amount, className = "", extra = null) {
+    return h("div", { class: "balance-item " + className }, h("span", { class: "balance-label" }, label), h("span", { class: "balance-value" }, Money.format(amount)), extra);
+  }
+
+  function diffItem(summary) {
+    return balanceItem("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff");
+  }
+
+  function balanceRow(summary, withDiff) {
     return h(
       "div",
       { class: "balance-row" },
-      item("収入", summary.income, "", incomeSplit(summary)),
-      item("支出", summary.expense, "", expenseSplit(summary)),
-      item("差額", summary.remain, summary.remain < 0 ? "is-minus" : "is-diff")
+      balanceItem("収入", summary.income, "", incomeSplit(summary)),
+      balanceItem("支出", summary.expense, "", expenseSplit(summary)),
+      withDiff ? diffItem(summary) : null
     );
   }
 
