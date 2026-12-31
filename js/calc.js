@@ -226,12 +226,28 @@ const Summary = {
   // rows は1月から。今年は今月まで（それより先の日付の記録があれば、その月まで）
   savingsYear(year) {
     const list = Savings.all().filter((item) => item.date.slice(0, 4) === String(year));
-    const last = list.reduce((max, item) => (item.date.slice(0, 7) > max ? item.date.slice(0, 7) : max), Month.current());
+    const last = this.savingsLastMonth(list);
+    return this.savingsRows(list, `${year}-01`, last < `${year}-12` ? last : `${year}-12`);
+  },
+
+  // 貯金のこれまで全部の積み上がり（はじめて記録した月から）。返す形は savingsYear と同じ
+  savingsAll() {
+    const list = Savings.all();
+    const last = this.savingsLastMonth(list);
+    const first = list.reduce((min, item) => (item.date.slice(0, 7) < min ? item.date.slice(0, 7) : min), last);
+    return this.savingsRows(list, first, last);
+  },
+
+  // 積み上がりの終わりの月（今月。それより先の日付の記録があれば、その月）
+  savingsLastMonth(list) {
+    return list.reduce((max, item) => (item.date.slice(0, 7) > max ? item.date.slice(0, 7) : max), Month.current());
+  },
+
+  // first の月から last の月まで、月ごとに足していく
+  savingsRows(list, first, last) {
     const rows = [];
     let total = 0;
-    for (let m = 1; m <= 12; m++) {
-      const ym = `${year}-${String(m).padStart(2, "0")}`;
-      if (ym > last) break;
+    for (let ym = first; ym <= last; ym = Month.next(ym)) {
       const added = list.filter((item) => item.date.slice(0, 7) === ym).reduce((sum, item) => sum + item.amount, 0);
       total += added;
       rows.push({ ym, added, total });

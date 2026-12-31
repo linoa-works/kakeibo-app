@@ -59,14 +59,36 @@ const BASE = 'http://localhost:8765/';
   await p.waitForTimeout(150);
   check('来年は0円', (await value()) === '¥0' && (await p.textContent('main')).includes('2028年の貯金の記録はまだありません'));
 
+  // これまで全部に切り替える
+  const now = all + 1000;
+  await p.click('#savings-view-all');
+  await p.waitForTimeout(300);
+  check('全部の合計', (await value()) === yen(now), await value());
+  check('全部では年のボタンと1年の目標を出さない', !(await p.isVisible('.month-nav')) && !(await p.$('#goal-amount')));
+  r = await rows();
+  check('全部の表は2026年10月から今月まで', r.length === 6 && r[0][0] === '2026年10月' && r[2][2] === yen(y26) && r[5][2] === yen(now), JSON.stringify(r));
+  check('全部の履歴', (await p.$$('.history-row')).length === 7);
+  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/savings-all.png' });
+  await p.reload();
+  check('開き直しても全部のまま', (await value()) === yen(now) && (await p.getAttribute('#savings-view-all', 'aria-checked')) === 'true');
+  // 全部のまま、ほかの年の日付で記録しても全部のまま
+  await p.fill('#savings-amount', '500');
+  await p.fill('#savings-date', '2026-11-01');
+  await p.click('#savings-form button[type=submit]');
+  await p.waitForTimeout(150);
+  check('記録しても全部のまま', (await value()) === yen(now + 500) && p.url().includes('view=all'), p.url());
+  await p.click('#savings-view-year');
+  await p.waitForTimeout(150);
+  check('1年ごとに戻る（記録した年）', await p.isVisible('.month-nav') && await p.isVisible('#goal-amount') && (await value()) === yen(y26 + 500), await value());
+
   // ホーム
   await p.goto(BASE + 'index.html');
   const home = await p.textContent('.savings-text');
-  check('ホームも今年の分', home.includes(`2027年は ${yen(y27 + 1000)}`) && home.includes(yen(240000 - y27 - 1000)) && home.includes(`合計は ${yen(all + 1000)}`), home);
+  check('ホームも今年の分', home.includes(`2027年は ${yen(y27 + 1000)}`) && home.includes(yen(240000 - y27 - 1000)) && home.includes(`合計は ${yen(all + 1500)}`), home);
 
   for (const w of [320, 390, 768, 1280]) {
     await p.setViewportSize({ width: w, height: 844 });
-    for (const u of ['savings.html', 'savings.html?year=2026', 'index.html']) {
+    for (const u of ['savings.html', 'savings.html?year=2026', 'savings.html?view=all', 'index.html']) {
       await p.goto(BASE + u);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       check(`はみ出しなし ${w} ${u}`, over <= 0, over);

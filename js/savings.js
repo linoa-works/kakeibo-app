@@ -1,6 +1,8 @@
 /* =========================================
    貯金画面
-   年ごとに見る。大きい金額は、その年に貯めた金額（1月に0円から始まる）。
+   上のボタンで「1年ごと」と「これまで全部」を切り替える。
+   1年ごと：大きい金額は、その年に貯めた金額（1月に0円から始まる）。
+   これまで全部：はじめて記録した月からの合計。
    目標は1年の目標なので、その年に貯めた金額と比べる。
    ========================================= */
 
@@ -11,12 +13,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const content = h("div", { class: "stack" });
   const month = monthFromParam(); // ホームから黒字を持ってきたときの月
   let year = yearFromParam();
+  let view = getParam("view") === "all" ? "all" : "year"; // "year"：1年ごと ／ "all"：これまで全部
   let mode = "add"; // "add"：貯める ／ "withdraw"：取り崩す
   let formDate = DateUtil.today();
   let showAllHistory = false;
   // ホームの「黒字分を貯金に入れる」から来たときは、その月の黒字の金額を入れておく
   let surplus = null;
   if (getParam("surplus") === "1") {
+    view = "year";
     const remain = Summary.month(month).remain;
     if (remain > 0) {
       surplus = { month, amount: remain };
@@ -32,18 +36,48 @@ document.addEventListener("DOMContentLoaded", () => {
     showAllHistory = false;
     render();
   });
-  main.append(nav, content);
+  const viewBox = h("div", { class: "savings-view" });
+  main.append(viewBox, nav, content);
   render();
 
-  function render(focusId = null) {
-    const summary = Summary.savingsYear(year);
-    const trendBox = Charts.box(`${year}年の貯金の積み上がりのグラフ`);
+  // 「1年ごと」「これまで全部」を切り替える
+  function changeView(next) {
+    view = next;
+    surplus = null;
+    showAllHistory = false;
+    updateUrl();
+    render(`savings-view-${next}`);
+  }
 
-    content.replaceChildren(heroCard(summary.total), trendCard(summary, trendBox), recordForm(), historyCard(summary.list), goalForm());
+  // 開き直しても同じ表示になるように、アドレスに残す
+  function updateUrl() {
+    history.replaceState(null, "", view === "all" ? "?view=all" : `?year=${year}`);
+  }
+
+  function viewSwitch() {
+    return h(
+      "div",
+      { class: "segmented is-small", role: "radiogroup", "aria-label": "貯金の見かた" },
+      segmentButton("savings-view-year", "1年ごと", view === "year", () => changeView("year")),
+      segmentButton("savings-view-all", "これまで全部", view === "all", () => changeView("all"))
+    );
+  }
+
+  function render(focusId = null) {
+    const isAll = view === "all";
+    const summary = isAll ? Summary.savingsAll() : Summary.savingsYear(year);
+    const trendBox = Charts.box(isAll ? "これまでの貯金の積み上がりのグラフ" : `${year}年の貯金の積み上がりのグラフ`);
+    viewBox.replaceChildren(viewSwitch());
+    nav.hidden = isAll;
+
+    content.replaceChildren(isAll ? allHeroCard(summary) : heroCard(summary.total), trendCard(summary, trendBox), recordForm(), historyCard(summary.list));
+    // 目標は1年の目標なので、「1年ごと」のときだけ出す
+    if (!isAll) content.append(goalForm());
     if (summary.list.length > 0) {
-      // 横は1月〜12月。まだ来ていない月は線を引かない
-      const labels = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
-      trendBox.draw(Charts.seriesConfig("line", labels, labels.map((_, i) => summary.rows[i]?.total ?? null), "1月からの合計"));
+      // 1年ごと：横は1月〜12月。まだ来ていない月は線を引かない
+      // これまで全部：横ははじめて記録した月から今月まで（"26/10" のように短く出す）
+      const labels = isAll ? summary.rows.map((row) => row.ym.slice(2).replace("-", "/")) : Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+      trendBox.draw(Charts.seriesConfig("line", labels, labels.map((_, i) => summary.rows[i]?.total ?? null), isAll ? "これまでの合計" : "1月からの合計"));
     }
     if (focusId) document.getElementById(focusId)?.focus();
     if (surplus) document.getElementById("savings-form")?.scrollIntoView({ block: "center" });
@@ -73,11 +107,24 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  /* ---------- 1年の積み上がり ---------- */
+  /* ---------- これまで全部の金額 ---------- */
+  function allHeroCard(summary) {
+    return h(
+      "section",
+      { class: "summary-card savings-hero", "aria-label": "これまでに貯めた金額" },
+      icon("moneyBag", "money-bag is-hero"),
+      h("p", { class: "summary-label" }, "これまでに貯めた金額"),
+      countUpValue(summary.total),
+      summary.list.length > 0 ? h("p", { class: "savings-goal-text" }, `${Month.label(summary.rows[0].ym)}から`) : null
+    );
+  }
+
+  /* ---------- 積み上がり ---------- */
   function trendCard(summary, chartBox) {
-    const title = h("h2", { class: "card-title" }, "1年の積み上がり");
+    const isAll = view === "all";
+    const title = h("h2", { class: "card-title" }, isAll ? "これまでの積み上がり" : "1年の積み上がり");
     if (summary.list.length === 0) {
-      return h("section", { class: "card" }, title, h("p", { class: "note" }, `${year}年の貯金の記録はまだありません。`));
+      return h("section", { class: "card" }, title, h("p", { class: "note" }, isAll ? "貯金の記録はまだありません。" : `${year}年の貯金の記録はまだありません。`));
     }
     return h(
       "section",
@@ -85,9 +132,9 @@ document.addEventListener("DOMContentLoaded", () => {
       title,
       chartBox.element,
       chartTable(
-        `${year}年の貯金の積み上がり`,
-        ["月", "その月", "1月からの合計"],
-        summary.rows.map((row) => [monthName(row.ym), row.added === 0 ? "—" : (row.added > 0 ? "+" : "") + Money.format(row.added), Money.format(row.total)])
+        isAll ? "これまでの貯金の積み上がり" : `${year}年の貯金の積み上がり`,
+        ["月", "その月", isAll ? "合計" : "1月からの合計"],
+        summary.rows.map((row) => [isAll ? Month.label(row.ym) : monthName(row.ym), row.added === 0 ? "—" : (row.added > 0 ? "+" : "") + Money.format(row.added), Money.format(row.total)])
       )
     );
   }
@@ -107,21 +154,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const modeButton = (id, label) =>
-      h(
-        "button",
-        {
-          type: "button",
-          class: "segmented-item" + (mode === id ? " is-selected" : ""),
-          role: "radio",
-          "aria-checked": String(mode === id),
-          onclick: () => {
-            mode = id;
-            render(`savings-mode-${id}`);
-          },
-          id: `savings-mode-${id}`,
-        },
-        label
-      );
+      segmentButton(`savings-mode-${id}`, label, mode === id, () => {
+        mode = id;
+        render(`savings-mode-${id}`);
+      });
 
     const submit = (event) => {
       event.preventDefault();
@@ -145,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
         year = savedYear;
         showAllHistory = false;
         nav.setYear(year);
+        updateUrl();
       }
       toast(mode === "add" ? `貯金に ${Money.format(amount)} を追加しました` : `貯金から ${Money.format(amount)} を取り崩しました`);
       render("savings-amount");
@@ -191,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return h(
       "section",
       { class: "card" },
-      h("h2", { class: "card-title" }, `${year}年の履歴`),
+      h("h2", { class: "card-title" }, view === "all" ? "これまでの履歴" : `${year}年の履歴`),
       list.length === 0
         ? h("p", { class: "note is-tight" }, "まだ記録がありません。")
         : h(
@@ -278,6 +315,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- 小さな道具 ---------- */
+  // 2つから選ぶボタン（1年ごと／これまで全部、貯める／取り崩す）
+  function segmentButton(id, label, selected, onclick) {
+    return h("button", { type: "button", id, class: "segmented-item" + (selected ? " is-selected" : ""), role: "radio", "aria-checked": String(selected), onclick }, label);
+  }
+
   // "2027-03" → "3月"
   function monthName(ym) {
     return `${Number(ym.slice(5))}月`;
