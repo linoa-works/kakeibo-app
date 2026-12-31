@@ -407,7 +407,10 @@ const Snapshots = {
   // 開いたときに呼ぶ：更新のあと・その日はじめて、なら控えを取る
   onOpen() {
     const version = AppStorage.load("appVersion", null);
-    if (version !== APP_CONFIG.version) {
+    // スマホに残っていた前の版の画面で開いたときは、版の記録を前にもどさない
+    if (AppUpdate.isNewer(version, APP_CONFIG.version)) {
+      AppUpdate.refresh();
+    } else if (version !== APP_CONFIG.version) {
       if (version !== null) this.take(`アプリの更新（${APP_CONFIG.version}）のとき`, "update");
       AppStorage.save("appVersion", APP_CONFIG.version);
     }
@@ -425,6 +428,45 @@ const Snapshots = {
     if (!snapshot) return false;
     this.take("控えから戻す前", "undo");
     return Backup.KEYS.every((key) => AppStorage.save(key, snapshot.data[key] ?? Backup.EMPTY[key]));
+  },
+};
+
+/* ---------- 前の版の画面で開いたときに、新しい版で開き直す ----------
+   スマホは画面（HTML）を1つずつしばらく覚えているので、更新のすぐあとは
+   「入力は新しい版、内訳は前の版」のようにまざることがある。
+   もっと新しい版で開いたことがあるのに前の版の画面が出たら、読み直す。 */
+const AppUpdate = {
+  // a の版が b の版より新しいか（"1.30.0" と "1.29.0" など）
+  isNewer(a, b) {
+    if (typeof a !== "string" || typeof b !== "string") return false;
+    const x = a.split(".").map(Number);
+    const y = b.split(".").map(Number);
+    for (let i = 0; i < 3; i++) {
+      if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    }
+    return false;
+  },
+
+  async refresh() {
+    const href = location.href;
+    // 入力をはじめていたら、書いたものが消えないように開き直さない
+    let touched = false;
+    const touch = () => (touched = true);
+    ["pointerdown", "keydown", "input"].forEach((name) => addEventListener(name, touch, { capture: true, once: true }));
+    try {
+      const response = await fetch(href, { cache: "reload" });
+      if (!response.ok) return;
+      const found = (await response.text()).match(/js\/config\.js\?v=([\d.]+)/);
+      if (!found || !this.isNewer(found[1], APP_CONFIG.version) || touched) return;
+      // 同じ画面を何度も開き直さないように、1つの版につき1回だけにする
+      const key = `${AppStorage.PREFIX}refreshed:${location.pathname}`;
+      if (sessionStorage.getItem(key) === found[1]) return;
+      sessionStorage.setItem(key, found[1]);
+      history.replaceState(null, "", href);
+      location.reload();
+    } catch (error) {
+      // 電波がないときなどは、そのまま使えるようにする
+    }
   },
 };
 
