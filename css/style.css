@@ -2850,7 +2850,7 @@ body[data-page="input"] .edit-banner {
   color: var(--color-text);
 }
 
-/* 貯金画面のいちばん上の切り替え（1年ごと／これまで全部） */
+/* 貯金画面のいちばん上の切り替え（年間／累計） */
 .savings-view {
   margin: 12px 0 18px;
 }

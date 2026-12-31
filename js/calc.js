@@ -221,7 +221,7 @@ const Summary = {
     return rows;
   },
 
-  // 貯金の1年の積み上がり（1月に0円から始まる）
+  // 貯金の年間の積み上がり（1月に0円から始まる）
   // 返す形：{ list: その年の記録, total: その年に貯めた金額, rows: [{ ym, added, total }, ...] }
   // rows は1月から。今年は今月まで（それより先の日付の記録があれば、その月まで）
   savingsYear(year) {
@@ -230,7 +230,7 @@ const Summary = {
     return this.savingsRows(list, `${year}-01`, last < `${year}-12` ? last : `${year}-12`);
   },
 
-  // 貯金のこれまで全部の積み上がり（はじめて記録した月から）。返す形は savingsYear と同じ
+  // 貯金の累計の積み上がり（はじめて記録した月から）。返す形は savingsYear と同じ
   savingsAll() {
     const list = Savings.all();
     const last = this.savingsLastMonth(list);

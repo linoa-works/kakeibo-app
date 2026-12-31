@@ -28,9 +28,9 @@ const BASE = 'http://localhost:8765/';
   await p.waitForTimeout(300);
   check('今年を開く', (await p.textContent('.month-label')) === '2027年');
   check('今年に貯めた金額', (await value()) === yen(y27), await value());
-  check('これまでの合計', (await p.textContent('.savings-all-total')).includes(yen(all)));
+  check('累計', (await p.textContent('.savings-all-total')).includes(yen(all)));
   const goal = await p.textContent('.savings-goal-text');
-  check('1年の目標は今年の分と比べる', goal.includes(yen(240000 - y27)) && goal.includes(`${Math.floor(y27 / 2400)}%`), goal);
+  check('年間の目標は今年の分と比べる', goal.includes(yen(240000 - y27)) && goal.includes(`${Math.floor(y27 / 2400)}%`), goal);
   let r = await rows();
   check('表は1月から今月まで', r.length === 3 && r[0][0] === '1月' && r[0][2] === yen(20000) && r[1][2] === yen(40000) && r[2][2] === yen(y27), JSON.stringify(r));
   check('履歴は今年の分だけ', (await p.$$('.history-row')).length === 4);
@@ -43,7 +43,7 @@ const BASE = 'http://localhost:8765/';
   await p.click('[aria-label="前の年"]');
   await p.waitForTimeout(150);
   check('2026年に貯めた金額', (await value()) === yen(y26), await value());
-  check('2026年末までの合計', (await p.textContent('.savings-all-total')) === `2026年末までの合計 ${yen(y26)}`);
+  check('2026年末の累計', (await p.textContent('.savings-all-total')) === `2026年末の累計 ${yen(y26)}`);
   r = await rows();
   check('前の年は12月まで', r.length === 12 && r[11][2] === yen(y26));
   await p.reload();
@@ -59,12 +59,12 @@ const BASE = 'http://localhost:8765/';
   await p.waitForTimeout(150);
   check('来年は0円', (await value()) === '¥0' && (await p.textContent('main')).includes('2028年の貯金の記録はまだありません'));
 
-  // これまで全部に切り替える
+  // 累計に切り替える
   const now = all + 1000;
   await p.click('#savings-view-all');
   await p.waitForTimeout(300);
   check('全部の合計', (await value()) === yen(now), await value());
-  check('全部では年のボタンと1年の目標を出さない', !(await p.isVisible('.month-nav')) && !(await p.$('#goal-amount')));
+  check('全部では年のボタンと年間の目標を出さない', !(await p.isVisible('.month-nav')) && !(await p.$('#goal-amount')));
   r = await rows();
   check('全部の表は2026年10月から今月まで', r.length === 6 && r[0][0] === '2026年10月' && r[2][2] === yen(y26) && r[5][2] === yen(now), JSON.stringify(r));
   check('全部の履歴', (await p.$$('.history-row')).length === 7);
@@ -79,12 +79,12 @@ const BASE = 'http://localhost:8765/';
   check('記録しても全部のまま', (await value()) === yen(now + 500) && p.url().includes('view=all'), p.url());
   await p.click('#savings-view-year');
   await p.waitForTimeout(150);
-  check('1年ごとに戻る（記録した年）', await p.isVisible('.month-nav') && await p.isVisible('#goal-amount') && (await value()) === yen(y26 + 500), await value());
+  check('年間に戻る（記録した年）', await p.isVisible('.month-nav') && await p.isVisible('#goal-amount') && (await value()) === yen(y26 + 500), await value());
 
   // ホーム
   await p.goto(BASE + 'index.html');
   const home = await p.textContent('.savings-text');
-  check('ホームも今年の分', home.includes(`2027年は ${yen(y27 + 1000)}`) && home.includes(yen(240000 - y27 - 1000)) && home.includes(`合計は ${yen(all + 1500)}`), home);
+  check('ホームも今年の分', home.includes(`2027年は ${yen(y27 + 1000)}`) && home.includes(yen(240000 - y27 - 1000)) && home.includes(`累計は ${yen(all + 1500)}`), home);
 
   for (const w of [320, 390, 768, 1280]) {
     await p.setViewportSize({ width: w, height: 844 });

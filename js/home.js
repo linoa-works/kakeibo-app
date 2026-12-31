@@ -112,13 +112,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- 貯金 ---------- */
   function savingsCard() {
-    // 貯金は年ごとに数える（1月に0円から始まる）。目標は1年の目標
+    // 貯金は年ごとに数える（1月に0円から始まる）。目標は年間の目標
     const year = Month.current().slice(0, 4);
     const total = Summary.savingsYear(year).total;
     const goal = Savings.goal();
-    let goalText = "1年の目標はまだ未設定です。";
-    if (goal) goalText = total >= goal ? `1年の目標 ${Money.format(goal)} を達成しました！` : `1年の目標 ${Money.format(goal)} まで、あと ${Money.format(goal - total)} です。`;
-    const text = `${year}年は ${Money.format(total)} 貯まっています。${goalText}これまでの合計は ${Money.format(Savings.total())} です。`;
+    let goalText = "年間の目標はまだ未設定です。";
+    if (goal) goalText = total >= goal ? `年間の目標 ${Money.format(goal)} を達成しました！` : `年間の目標 ${Money.format(goal)} まで、あと ${Money.format(goal - total)} です。`;
+    const text = `${year}年は ${Money.format(total)} 貯まっています。${goalText}累計は ${Money.format(Savings.total())} です。`;
     return h(
       "a",
       { class: "card savings-link", href: "savings.html" },
