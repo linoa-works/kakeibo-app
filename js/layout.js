@@ -344,6 +344,36 @@ function monthNav(ym, onChange) {
   return nav;
 }
 
+// 年を変えるボタン（貯金画面）。見た目は monthNav と同じ
+function yearNav(year, onChange) {
+  const label = h("h1", { class: "month-label", "aria-live": "polite" }, `${year}年`);
+  let current = year;
+  const nav = h(
+    "div",
+    { class: "month-nav" },
+    h("button", { class: "round-button is-small", type: "button", "aria-label": "前の年", onclick: () => go(-1) }, icon("chevronLeft")),
+    label,
+    h("button", { class: "round-button is-small", type: "button", "aria-label": "次の年", onclick: () => go(1) }, icon("chevronRight"))
+  );
+  // ボタンを押さずに年を変えたとき（ほかの年の日付で記録したとき）に、表示だけ合わせる
+  nav.setYear = (next) => {
+    current = next;
+    label.textContent = `${current}年`;
+    history.replaceState(null, "", `?year=${current}`);
+  };
+  const go = (diff) => {
+    nav.setYear(current + diff);
+    onChange(current);
+  };
+  return nav;
+}
+
+// アドレスの ?year= を読む（なければ ?month= の年、それもなければ今年）
+function yearFromParam() {
+  const year = getParam("year");
+  return Number(/^[1-9]\d{3}$/.test(year || "") ? year : monthFromParam().slice(0, 4));
+}
+
 // アドレスの ?month= を読む（なければ今月）
 function monthFromParam() {
   const ym = getParam("month");

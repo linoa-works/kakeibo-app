@@ -1,15 +1,16 @@
 /* =========================================
    貯金画面
-   「貯まった金額」は、選んでいる月の終わりの時点の合計。
+   年ごとに見る。大きい金額は、その年に貯めた金額（1月に0円から始まる）。
+   目標は1年の目標なので、その年に貯めた金額と比べる。
    ========================================= */
 
-const SAVINGS_TREND_MONTHS = 12; // 積み上がりで見せる月数
 const SAVINGS_HISTORY_COUNT = 10; // 履歴で最初に見せる件数
 
 document.addEventListener("DOMContentLoaded", () => {
   const main = document.getElementById("savings");
   const content = h("div", { class: "stack" });
-  let month = monthFromParam();
+  const month = monthFromParam(); // ホームから黒字を持ってきたときの月
+  let year = yearFromParam();
   let mode = "add"; // "add"：貯める ／ "withdraw"：取り崩す
   let formDate = DateUtil.today();
   let showAllHistory = false;
@@ -22,70 +23,71 @@ document.addEventListener("DOMContentLoaded", () => {
       // 日付は、その月の終わり（今月なら今日）
       formDate = month >= Month.current() ? DateUtil.today() : Month.lastDay(month);
     }
-    history.replaceState(null, "", `?month=${month}`);
+    history.replaceState(null, "", `?year=${year}`);
   }
 
-  main.append(
-    monthNav(month, (ym) => {
-      month = ym;
-      surplus = null;
-      render();
-    }),
-    content
-  );
+  const nav = yearNav(year, (next) => {
+    year = next;
+    surplus = null;
+    showAllHistory = false;
+    render();
+  });
+  main.append(nav, content);
   render();
 
   function render(focusId = null) {
-    const trendBox = Charts.box(`貯金の${SAVINGS_TREND_MONTHS}か月の積み上がりのグラフ`);
-    const trend = Summary.savingsTrend(month, SAVINGS_TREND_MONTHS);
-    const hasSavings = Savings.all().length > 0;
+    const summary = Summary.savingsYear(year);
+    const trendBox = Charts.box(`${year}年の貯金の積み上がりのグラフ`);
 
-    content.replaceChildren(heroCard(), trendCard(trend, trendBox, hasSavings), recordForm(), historyCard(), goalForm());
-    if (hasSavings) {
-      trendBox.draw(Charts.seriesConfig("line", trend.map((row) => Month.shortLabel(row.ym)), trend.map((row) => row.total), "貯金の合計"));
+    content.replaceChildren(heroCard(summary.total), trendCard(summary, trendBox), recordForm(), historyCard(summary.list), goalForm());
+    if (summary.list.length > 0) {
+      // 横は1月〜12月。まだ来ていない月は線を引かない
+      const labels = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+      trendBox.draw(Charts.seriesConfig("line", labels, labels.map((_, i) => summary.rows[i]?.total ?? null), "1月からの合計"));
     }
     if (focusId) document.getElementById(focusId)?.focus();
     if (surplus) document.getElementById("savings-form")?.scrollIntoView({ block: "center" });
   }
 
-  /* ---------- 貯まった金額 ---------- */
-  function heroCard() {
-    const total = Savings.total(Month.lastDay(month));
+  /* ---------- その年に貯めた金額 ---------- */
+  function heroCard(total) {
+    const isThisYear = String(year) === Month.current().slice(0, 4);
+    const allTotal = Savings.total(`${year}-12-31`);
     const goal = Savings.goal();
     let goalText = "目標はまだ未設定です。下から設定できます。";
     let meter = null;
     if (goal) {
       const ratio = Math.max(0, Math.min(total / goal, 1));
-      goalText = total >= goal ? `目標 ${Money.format(goal)} を達成しました！` : `目標 ${Money.format(goal)} まで、あと ${Money.format(goal - total)}（${Math.floor(ratio * 100)}%）`;
+      goalText = total >= goal ? `1年の目標 ${Money.format(goal)} を達成しました！` : `1年の目標 ${Money.format(goal)} まで、あと ${Money.format(goal - total)}（${Math.floor(ratio * 100)}%）`;
       meter = h("div", { class: "meter is-on-summary", role: "img", "aria-label": `目標の${Math.floor(ratio * 100)}%` }, h("span", { class: "meter-bar", style: { width: `${(ratio * 100).toFixed(1)}%` } }));
     }
     return h(
       "section",
-      { class: "summary-card savings-hero", "aria-label": "貯まった金額" },
+      { class: "summary-card savings-hero", "aria-label": "その年に貯めた金額" },
       icon("moneyBag", "money-bag is-hero"),
-      h("p", { class: "summary-label" }, month === Month.current() ? "貯まった金額" : `${Month.label(month)}末の貯金`),
+      h("p", { class: "summary-label" }, `${year}年に貯めた金額`),
       countUpValue(total),
+      h("p", { class: "savings-all-total" }, `${isThisYear ? "これまでの合計" : `${year}年末までの合計`} ${Money.format(allTotal)}`),
       h("p", { class: "savings-goal-text" }, goalText),
       meter
     );
   }
 
-  /* ---------- 積み上がり ---------- */
-  function trendCard(trend, chartBox, hasSavings) {
-    const title = h("h2", { class: "card-title" }, "積み上がり");
-    if (!hasSavings) {
-      return h("section", { class: "card" }, title, h("p", { class: "note" }, "貯金の記録がまだありません。下のフォームから追加すると、月ごとの積み上がりがここに出ます。"));
+  /* ---------- 1年の積み上がり ---------- */
+  function trendCard(summary, chartBox) {
+    const title = h("h2", { class: "card-title" }, "1年の積み上がり");
+    if (summary.list.length === 0) {
+      return h("section", { class: "card" }, title, h("p", { class: "note" }, `${year}年の貯金の記録はまだありません。`));
     }
     return h(
       "section",
       { class: "card" },
       title,
-      h("p", { class: "note is-tight" }, `${Month.label(trend[0].ym)}〜${Month.label(month)}（各月の終わりの合計）`),
       chartBox.element,
       chartTable(
-        "貯金の積み上がり",
-        ["月", "その月", "合計"],
-        trend.map((row) => [Month.label(row.ym), row.added === 0 ? "—" : (row.added > 0 ? "+" : "") + Money.format(row.added), Money.format(row.total)])
+        `${year}年の貯金の積み上がり`,
+        ["月", "その月", "1月からの合計"],
+        summary.rows.map((row) => [monthName(row.ym), row.added === 0 ? "—" : (row.added > 0 ? "+" : "") + Money.format(row.added), Money.format(row.total)])
       )
     );
   }
@@ -137,6 +139,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       formDate = dateInput.value;
       surplus = null;
+      // ほかの年の日付で記録したら、その年を開く
+      const savedYear = Number(formDate.slice(0, 4));
+      if (savedYear !== year) {
+        year = savedYear;
+        showAllHistory = false;
+        nav.setYear(year);
+      }
       toast(mode === "add" ? `貯金に ${Money.format(amount)} を追加しました` : `貯金から ${Money.format(amount)} を取り崩しました`);
       render("savings-amount");
     };
@@ -176,13 +185,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- 貯金の履歴 ---------- */
-  function historyCard() {
-    const list = Summary.sortNewest(Savings.all());
+  function historyCard(records) {
+    const list = Summary.sortNewest(records);
     const shown = showAllHistory ? list : list.slice(0, SAVINGS_HISTORY_COUNT);
     return h(
       "section",
       { class: "card" },
-      h("h2", { class: "card-title" }, "貯金の履歴"),
+      h("h2", { class: "card-title" }, `${year}年の履歴`),
       list.length === 0
         ? h("p", { class: "note is-tight" }, "まだ記録がありません。")
         : h(
@@ -244,7 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return h(
       "form",
       { class: "card", novalidate: true, onsubmit: submit },
-      h("h2", { class: "card-title" }, "貯金目標"),
+      h("h2", { class: "card-title" }, "1年の貯金目標"),
       h("label", { class: "visually-hidden", for: "goal-amount" }, "目標の金額"),
       h("div", { class: "amount-field is-spaced" }, h("span", { class: "amount-yen", "aria-hidden": "true" }, "¥"), input),
       error,
@@ -269,6 +278,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- 小さな道具 ---------- */
+  // "2027-03" → "3月"
+  function monthName(ym) {
+    return `${Number(ym.slice(5))}月`;
+  }
+
   // 入力しながら「1,280」のように区切る
   function bindAmount(input, errorBox) {
     input.addEventListener("input", () => {

@@ -1336,6 +1336,12 @@ label {
   padding-right: 112px;
 }
 
+.savings-all-total {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .savings-goal-text {
   margin: 8px 0 0;
   font-size: 15px;

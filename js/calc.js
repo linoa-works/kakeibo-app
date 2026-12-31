@@ -221,17 +221,22 @@ const Summary = {
     return rows;
   },
 
-  // 貯金の、月ごとの積み上がり（その月の終わりの時点の合計）
-  savingsTrend(endYm, months) {
+  // 貯金の1年の積み上がり（1月に0円から始まる）
+  // 返す形：{ list: その年の記録, total: その年に貯めた金額, rows: [{ ym, added, total }, ...] }
+  // rows は1月から。今年は今月まで（それより先の日付の記録があれば、その月まで）
+  savingsYear(year) {
+    const list = Savings.all().filter((item) => item.date.slice(0, 4) === String(year));
+    const last = list.reduce((max, item) => (item.date.slice(0, 7) > max ? item.date.slice(0, 7) : max), Month.current());
     const rows = [];
-    for (let i = months - 1; i >= 0; i--) {
-      const ym = Month.shift(endYm, -i);
-      const added = Savings.all()
-        .filter((item) => item.date.slice(0, 7) === ym)
-        .reduce((sum, item) => sum + item.amount, 0);
-      rows.push({ ym, added, total: Savings.total(Month.lastDay(ym)) });
+    let total = 0;
+    for (let m = 1; m <= 12; m++) {
+      const ym = `${year}-${String(m).padStart(2, "0")}`;
+      if (ym > last) break;
+      const added = list.filter((item) => item.date.slice(0, 7) === ym).reduce((sum, item) => sum + item.amount, 0);
+      total += added;
+      rows.push({ ym, added, total });
     }
-    return rows;
+    return { list, total, rows };
   },
 
   // 日ごとの支出（記録した支出だけ。固定費は日付がないので入れない）

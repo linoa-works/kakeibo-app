@@ -50,10 +50,10 @@ const BASE = 'http://localhost:8765/';
   check('すでに記録の表示', (await p.textContent('.surplus-notice')).includes('すでに ¥150,000'));
   await p.click('.surplus-notice .inline-button');
   check('空にする', (await p.inputValue('#savings-amount')) === '' && !(await p.$('.surplus-notice')));
-  // 月を変えると消える
+  // 年を変えると消える
   await p.goto(BASE + 'savings.html?month=2026-11&surplus=1');
-  await p.click('[aria-label="次の月"]');
-  check('月を変えると消える', !(await p.$('.surplus-notice')));
+  await p.click('[aria-label="次の年"]');
+  check('年を変えると消える', !(await p.$('.surplus-notice')));
   // 12月：50,000 − 69,344 = 赤字 → ボタンなし。URLで来ても入らない
   await p.goto(BASE + 'index.html?month=2026-12');
   check('赤字の月はボタンなし', !(await p.$('.summary-action')));
