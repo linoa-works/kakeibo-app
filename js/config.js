@@ -68,6 +68,8 @@ const APP_CONFIG = {
     { id: "tax", name: "税金", color: "tax", use: "fixed", monthly: true },
     { id: "medical", name: "医療", color: "medical", use: "variable" },
     { id: "social", name: "交際費", color: "social", use: "variable" },
+    // 仕事に関係するセミナー・勉強会など（確定申告で分けて見られるように）
+    { id: "training", name: "研修費", color: "training", use: "variable" },
     { id: "entertainment", name: "娯楽費", color: "entertainment", use: "variable" },
     { id: "souvenir", name: "お土産", color: "souvenir", use: "variable" },
     { id: "invest", name: "投資", color: "invest", use: "fixed" },
